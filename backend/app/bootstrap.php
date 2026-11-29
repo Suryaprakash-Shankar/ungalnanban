@@ -73,6 +73,29 @@ $router = new Router();
 // ============================================================================
 // Phase 1 REST API Endpoints
 // ============================================================================
+$router->get('/', static function (): void {
+    Response::json([
+        'success' => true,
+        'message' => 'Ungalin Nanban API is live and operational on Render',
+        'version' => '1.3.0',
+        'documentation' => 'https://github.com/Suryaprakash-Shankar/ungalnanban',
+        'endpoints' => [
+            'health' => '/api/health',
+            'districts' => '/api/districts',
+            'weather' => '/api/weather',
+            'market_prices' => '/api/market-prices',
+            'map' => '/api/map/ramanathapuram'
+        ]
+    ], 200);
+});
+
+$router->get('/api', static function (): void {
+    Response::json([
+        'success' => true,
+        'message' => 'Ungalin Nanban REST API Base'
+    ], 200);
+});
+
 $router->get('/api/health', static function (): void {
     (new HealthController())->check();
 });
