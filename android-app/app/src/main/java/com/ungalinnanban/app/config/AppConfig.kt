@@ -12,9 +12,9 @@ object AppConfig {
 
     /**
      * Configurable PHP Backend API base URL.
-     * Production domain: https://paavaidonor.free.nf/api
+     * Production domain on Render: https://ungalnanban.onrender.com/api
      */
-    const val DEFAULT_API_BASE_URL = "https://paavaidonor.free.nf/api"
+    const val DEFAULT_API_BASE_URL = "https://ungalnanban.onrender.com/api"
 
     const val PREFS_NAME = "ungalin_nanban_prefs"
     const val AUTH_PREFS_NAME = "ungalin_nanban_secure_auth_prefs"

@@ -73,7 +73,7 @@
     function loadMapData() {
         var api = window.UngalinNanbanApp && window.UngalinNanbanApp.apiFetch
             ? window.UngalinNanbanApp.apiFetch
-            : function (path) { return window.fetch('https://paavaidonor.free.nf/api' + path).then(function (r) { return r.json(); }); };
+            : function (path) { return window.fetch('https://ungalnanban.onrender.com/api' + path).then(function (r) { return r.json(); }); };
 
         return api('/map/ramanathapuram', 'GET', null, null).then(function (res) {
             if (res && res.success && res.data) {
@@ -624,7 +624,7 @@
 
                 var api = window.UngalinNanbanApp && window.UngalinNanbanApp.apiFetch
                     ? window.UngalinNanbanApp.apiFetch
-                    : function (path) { return window.fetch('https://paavaidonor.free.nf/api' + path).then(function (r) { return r.json(); }); };
+                    : function (path) { return window.fetch('https://ungalnanban.onrender.com/api' + path).then(function (r) { return r.json(); }); };
 
                 api('/map/ramanathapuram/search?q=' + encodeURIComponent(q), 'GET', null, null).then(function (res) {
                     if (!searchResults) return;
@@ -761,7 +761,7 @@
 
         var authApi = window.UngalinNanbanApp && window.UngalinNanbanApp.authApiFetch
             ? window.UngalinNanbanApp.authApiFetch
-            : function (p, m, body) { return window.fetch('https://paavaidonor.free.nf/api' + p, { method: m, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
+            : function (p, m, body) { return window.fetch('https://ungalnanban.onrender.com/api' + p, { method: m, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
 
         authApi('/map/reports', 'POST', payload).then(function (res) {
             if (!msgEl) return;

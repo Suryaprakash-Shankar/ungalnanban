@@ -13,7 +13,7 @@
     var STORAGE_KEY_THEME = 'ungalin_nanban_theme';
 
     var config = window.UNGALIN_NANBAN_CONFIG || {
-        API_BASE_URL: 'https://paavaidonor.free.nf/api',
+        API_BASE_URL: 'https://ungalnanban.onrender.com/api',
         OTP_LENGTH: 6,
         OTP_RESEND_COOLDOWN_SECONDS: 60
     };

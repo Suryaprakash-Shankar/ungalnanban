@@ -8,7 +8,7 @@
 window.UNGALIN_NANBAN_CONFIG = (function () {
     'use strict';
 
-    var defaultBaseUrl = 'https://paavaidonor.free.nf/api';
+    var defaultBaseUrl = 'https://ungalnanban.onrender.com/api';
 
     if (window.UngalinNanbanNative && typeof window.UngalinNanbanNative.getApiBaseUrl === 'function') {
         try {
