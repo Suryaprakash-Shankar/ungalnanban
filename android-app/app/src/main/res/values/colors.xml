@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dark_navy">#0B132B</color>
+    <color name="dark_navy_surface">#162238</color>
+    <color name="primary_orange">#EA580C</color>
+    <color name="accent_orange">#F97316</color>
+    <color name="subtle_green">#15803D</color>
+    <color name="pure_white">#FFFFFF</color>
+</resources>

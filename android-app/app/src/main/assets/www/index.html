@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="ta" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ungalin Nanban — உங்களின் நண்பன்</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ==================================================================
+         A. SPLASH SCREEN
+         ================================================================== -->
+    <div id="screen-splash" class="splash-screen active" role="dialog" aria-label="Splash Screen">
+        <div class="splash-logo-circle" aria-hidden="true">உ</div>
+        <h1 class="splash-title" data-i18n="app_name">Ungalin Nanban</h1>
+        <p class="splash-tagline" data-i18n="app_tagline">உங்களின் நண்பன்</p>
+        <p class="splash-desc" data-i18n="app_subtitle">
+            நெடுஞ்சாலை ஓட்டுநர்கள், விவசாயிகள், கால்நடை வளர்ப்போர் மற்றும் கிராமப்புற மக்களுக்கான தமிழ் உதவி செயலி
+        </p>
+        <div class="splash-progress-track" aria-hidden="true">
+            <div class="splash-progress-bar"></div>
+        </div>
+        <p class="splash-status" data-i18n="splash_loading">செயலி தயாராகிறது...</p>
+        <div class="splash-actions">
+            <button type="button" class="btn-touch btn-orange" id="btnSplashEnter" data-i18n="splash_enter_btn">
+                உள்ளே நுழையவும்
+            </button>
+            <button type="button" class="btn-touch btn-outline" id="btnSplashLanguage">
+                தமிழ் / English
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================================================================
+         PRIVACY POLICY & TERMS MODAL
+         ================================================================== -->
+    <div id="legalModalBackdrop" class="legal-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+        <div class="legal-modal-card">
+            <h3 id="legalModalTitle" class="legal-modal-title">தனியுரிமைக் கொள்கை (Privacy Policy)</h3>
+            <p id="legalModalBody" class="legal-modal-body"></p>
+            <button type="button" class="btn-touch btn-orange" id="btnCloseLegalModal" data-i18n="legal_close_btn">
+                மூடுக (Close)
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================================================================
+         MAIN APP SHELL
+         ================================================================== -->
+    <div class="app-shell auth-mode" id="appShell">
+
+        <!-- Sticky Top Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <button type="button" class="header-back-btn" id="btnHeaderBack" aria-label="Back to Home">
+                    &larr;
+                </button>
+                <div class="app-logo-badge" aria-hidden="true">உ</div>
+                <div class="header-titles">
+                    <span class="header-title-main" data-i18n="app_name">Ungalin Nanban</span>
+                    <span class="header-title-sub" data-i18n="app_tagline">உங்களின் நண்பன்</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="chip-btn" id="btnHeaderLang" aria-label="Switch Language">
+                    <span id="headerLangBadge">EN</span>
+                </button>
+                <button type="button" class="chip-btn" id="btnHeaderTheme" aria-label="Toggle Light/Dark Theme">
+                    <span id="headerThemeIcon">&#9728;</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==============================================================
+             PHASE 2 - 1. EMAIL OTP LOGIN SCREEN
+             ============================================================== -->
+        <section id="screen-auth-login" class="screen-view active" aria-label="Email OTP Login">
+            <div class="auth-card">
+                <div class="auth-brand-header">
+                    <div class="auth-logo-circle" aria-hidden="true">உ</div>
+                    <h1 class="auth-brand-name">Ungalin Nanban</h1>
+                    <p class="auth-brand-tagline">உங்களின் நண்பன்</p>
+                    <h2 class="auth-heading" data-i18n="auth_login_title">மின்னஞ்சல் மூலம் உள்நுழையவும்</h2>
+                    <p class="auth-subheading" data-i18n="auth_login_subtitle">
+                        உங்கள் மின்னஞ்சல் முகவரிக்கு 6 இலக்க OTP அனுப்பப்படும்
+                    </p>
+                </div>
+
+                <!-- Language Selector on Login Screen -->
+                <div class="auth-lang-bar" role="group" aria-label="Language Selector">
+                    <button type="button" class="auth-lang-pill active" data-auth-lang="ta">தமிழ்</button>
+                    <button type="button" class="auth-lang-pill" data-auth-lang="en">English</button>
+                </div>
+
+                <div id="loginAlertBox" class="auth-alert" role="alert"></div>
+
+                <form id="authLoginForm" autocomplete="off" novalidate>
+                    <div class="auth-form-group">
+                        <label for="authEmailInput" class="auth-label">
+                            <span data-i18n="auth_email_label">மின்னஞ்சல் முகவரி</span>
+                            <span class="auth-label-sub"> (Email Address)</span>
+                        </label>
+                        <input
+                            type="email"
+                            id="authEmailInput"
+                            class="auth-input"
+                            inputmode="email"
+                            autocomplete="email"
+                            data-i18n-placeholder="auth_email_placeholder"
+                            placeholder="name@example.com"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-touch btn-orange" id="btnRequestOtp">
+                        <span id="btnRequestOtpText" data-i18n="auth_get_otp_btn">OTP பெற • தொடரவும்</span>
+                    </button>
+                    <p style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8px;">
+                        OTP பெற (Get OTP) &bull; தொடரவும் (Continue)
+                    </p>
+                </form>
+
+                <div class="auth-legal-links">
+                    <button type="button" class="auth-legal-btn" id="btnOpenPrivacy" data-i18n="auth_privacy_link">
+                        தனியுரிமைக் கொள்கை (Privacy Policy)
+                    </button>
+                    <button type="button" class="auth-legal-btn" id="btnOpenTerms" data-i18n="auth_terms_link">
+                        விதிமுறைகள் மற்றும் நிபந்தனைகள் (Terms &amp; Conditions)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             PHASE 2 - 2. 6-DIGIT OTP VERIFICATION SCREEN
+             ============================================================== -->
+        <section id="screen-auth-otp" class="screen-view" aria-label="Verify 6-Digit OTP">
+            <div class="auth-card">
+                <div class="auth-brand-header">
+                    <div class="auth-logo-circle" aria-hidden="true">உ</div>
+                    <h2 class="auth-heading" data-i18n="auth_otp_title">OTP எண்ணை உள்ளிடவும்</h2>
+                    <p class="auth-subheading">Enter 6-Digit OTP</p>
+                    <p class="auth-subheading" style="margin-top:6px;" data-i18n="auth_otp_sent_prefix">
+                        6 இலக்க சரிபார்ப்பு குறியீடு அனுப்பப்பட்ட முகவரி:
+                    </p>
+                    <span id="otpTargetEmailDisplay" class="otp-email-chip">user@example.com</span>
+                </div>
+
+                <div id="otpAlertBox" class="auth-alert" role="alert"></div>
+
+                <form id="authOtpForm" autocomplete="off" novalidate>
+                    <div class="otp-boxes-row" id="otpBoxesContainer" role="group" aria-label="6-Digit OTP Input">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="0" aria-label="OTP Digit 1">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="1" aria-label="OTP Digit 2">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="2" aria-label="OTP Digit 3">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="3" aria-label="OTP Digit 4">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="4" aria-label="OTP Digit 5">
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" data-otp-index="5" aria-label="OTP Digit 6">
+                    </div>
+
+                    <div class="otp-timer-box">
+                        <div data-i18n="auth_otp_expiry_notice">OTP 5 நிமிடங்களுக்கு மட்டுமே செல்லுபடியாகும்</div>
+                        <div id="otpCooldownNotice" style="margin-top:4px;">
+                            <span data-i18n="auth_resend_timer_prefix">மீண்டும் OTP பெற காத்திருக்கவும்:</span>
+                            <span id="otpCooldownSeconds" class="otp-timer-count">60s</span>
+                        </div>
+                    </div>
+
+                    <div class="button-stack">
+                        <button type="submit" class="btn-touch btn-green" id="btnVerifyOtp">
+                            <span id="btnVerifyOtpText" data-i18n="auth_verify_otp_btn">சரிபார்க்கவும்</span>
+                        </button>
+
+                        <button type="button" class="btn-touch btn-orange" id="btnResendOtp" disabled>
+                            <span data-i18n="auth_resend_otp_btn">மீண்டும் OTP பெற</span>
+                        </button>
+
+                        <button type="button" class="btn-touch btn-outline" id="btnChangeEmail">
+                            <span data-i18n="auth_change_email_btn">மின்னஞ்சலை மாற்றவும்</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             PHASE 2 - 3. NEW USER REGISTRATION SCREEN
+             ============================================================== -->
+        <section id="screen-auth-register" class="screen-view" aria-label="New User Registration">
+            <div class="auth-card">
+                <div class="auth-brand-header">
+                    <div class="auth-logo-circle" aria-hidden="true">உ</div>
+                    <h2 class="auth-heading" data-i18n="auth_reg_title">புதிய பயனர் பதிவு</h2>
+                    <p class="auth-subheading" data-i18n="auth_reg_subtitle">
+                        உங்கள் மின்னஞ்சல் சரிபார்க்கப்பட்டது. கணக்கைத் தொடங்க விவரங்களைப் பூர்த்தி செய்யவும்.
+                    </p>
+                </div>
+
+                <div id="registerAlertBox" class="auth-alert" role="alert"></div>
+
+                <form id="authRegisterForm" autocomplete="off" novalidate>
+                    <!-- Full Name -->
+                    <div class="auth-form-group">
+                        <label for="regFullName" class="auth-label" data-i18n="auth_reg_fullname_label">
+                            முழு பெயர் (Full Name) *
+                        </label>
+                        <input
+                            type="text"
+                            id="regFullName"
+                            class="auth-input"
+                            maxlength="120"
+                            data-i18n-placeholder="auth_reg_fullname_placeholder"
+                            placeholder="உங்கள் பெயரை உள்ளிடவும்"
+                            required
+                        >
+                    </div>
+
+                    <!-- Verified Email (Read-only) -->
+                    <div class="auth-form-group">
+                        <label for="regVerifiedEmail" class="auth-label" data-i18n="auth_reg_email_label">
+                            சரிபார்க்கப்பட்ட மின்னஞ்சல் (Verified Email)
+                        </label>
+                        <input
+                            type="email"
+                            id="regVerifiedEmail"
+                            class="auth-input"
+                            readonly
+                        >
+                    </div>
+
+                    <!-- Mobile Number (Optional) -->
+                    <div class="auth-form-group">
+                        <label for="regMobileNumber" class="auth-label" data-i18n="auth_reg_mobile_label">
+                            கைபேசி எண் (விருப்பத்தேர்வு / Optional)
+                        </label>
+                        <input
+                            type="tel"
+                            id="regMobileNumber"
+                            class="auth-input"
+                            inputmode="tel"
+                            maxlength="15"
+                            data-i18n-placeholder="auth_reg_mobile_placeholder"
+                            placeholder="9876543210"
+                        >
+                    </div>
+
+                    <!-- District -->
+                    <div class="auth-form-group">
+                        <label for="regDistrictSelect" class="auth-label" data-i18n="auth_reg_district_label">
+                            மாவட்டம் (District) *
+                        </label>
+                        <select id="regDistrictSelect" class="auth-select" required>
+                            <option value="" data-i18n="auth_reg_district_placeholder">-- உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும் --</option>
+                        </select>
+                    </div>
+
+                    <!-- Preferred Language -->
+                    <div class="auth-form-group">
+                        <label for="regPreferredLanguage" class="auth-label" data-i18n="auth_reg_lang_label">
+                            விருப்ப மொழி (Preferred Language) *
+                        </label>
+                        <select id="regPreferredLanguage" class="auth-select" required>
+                            <option value="ta">தமிழ் (Tamil)</option>
+                            <option value="en">English (ஆங்கிலம்)</option>
+                        </select>
+                    </div>
+
+                    <!-- Accept Privacy Policy & Terms -->
+                    <label class="auth-checkbox-row" for="regAcceptTerms">
+                        <input type="checkbox" id="regAcceptTerms" required>
+                        <span style="font-size:0.88rem;line-height:1.4;">
+                            <span data-i18n="auth_reg_terms_label">தனியுரிமைக் கொள்கை மற்றும் விதிமுறைகளை நான் ஏற்றுக்கொள்கிறேன்</span>
+                        </span>
+                    </label>
+
+                    <button type="submit" class="btn-touch btn-green" id="btnCompleteRegistration">
+                        <span id="btnCompleteRegistrationText" data-i18n="auth_reg_submit_btn">பதிவை முடித்து தொடரவும்</span>
+                    </button>
+                </form>
+
+                <div class="auth-legal-links">
+                    <button type="button" class="auth-legal-btn" id="btnRegOpenPrivacy" data-i18n="auth_privacy_link">
+                        தனியுரிமைக் கொள்கை (Privacy Policy)
+                    </button>
+                    <button type="button" class="auth-legal-btn" id="btnRegOpenTerms" data-i18n="auth_terms_link">
+                        விதிமுறைகள் மற்றும் நிபந்தனைகள் (Terms &amp; Conditions)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             B. LANGUAGE SELECTION SCREEN
+             ============================================================== -->
+        <section id="screen-language" class="screen-view" aria-label="Language Selection">
+            <div class="screen-banner">
+                <h2 data-i18n="lang_screen_title">மொழியைத் தேர்ந்தெடுக்கவும்</h2>
+                <p data-i18n="lang_screen_subtitle">Select Your Preferred Language</p>
+            </div>
+
+            <div class="lang-card-list">
+                <button type="button" class="lang-option-btn selected" id="btnSelectTamil" data-lang-choice="ta">
+                    <div>
+                        <span class="lang-option-title" data-i18n="lang_ta_title">தமிழ் (Tamil)</span>
+                        <span class="lang-option-desc" data-i18n="lang_ta_desc">இயல்புநிலை மொழி • தமிழ்நாடு முழுவதும் எளிய பயன்பாடு</span>
+                    </div>
+                    <span class="lang-check-circle">&#10003;</span>
+                </button>
+
+                <button type="button" class="lang-option-btn" id="btnSelectEnglish" data-lang-choice="en">
+                    <div>
+                        <span class="lang-option-title" data-i18n="lang_en_title">English (ஆங்கிலம்)</span>
+                        <span class="lang-option-desc" data-i18n="lang_en_desc">Use the application in English</span>
+                    </div>
+                    <span class="lang-check-circle">&#10003;</span>
+                </button>
+            </div>
+
+            <button type="button" class="btn-touch btn-orange" id="btnConfirmLanguage" data-i18n="lang_continue_btn">
+                தொடரவும் / Continue
+            </button>
+        </section>
+
+        <!-- ==============================================================
+             C. HOME DASHBOARD (10 Feature Cards)
+             ============================================================== -->
+        <main id="screen-home" class="screen-view" aria-label="Home Dashboard">
+            <div class="hero-banner">
+                <span class="hero-tag" data-i18n="home_welcome_tag">தமிழ்நாடு முழுவதும் உங்களுடன்</span>
+                <h2 class="hero-title" id="homeUserGreetingTitle" data-i18n="home_welcome_title">வணக்கம்! உங்களின் நண்பன் வரவேற்கிறது</h2>
+                <p class="hero-desc" id="homeUserDistrictSub" data-i18n="home_welcome_desc">
+                    நெடுஞ்சாலை பாதுகாப்பு, விவசாயம், கால்நடை மற்றும் அவசர உதவிகளைத் தேர்ந்தெடுக்கவும்.
+                </p>
+            </div>
+
+            <div class="section-header-row">
+                <h3 class="section-heading" data-i18n="home_section_title">முதன்மை சேவைகள்</h3>
+                <button type="button" class="chip-btn" data-nav-target="language" data-i18n="home_change_lang_btn">
+                    மொழி: தமிழ்
+                </button>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- 1. Highway Safety -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="highway">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128663;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_highway_title">நெடுஞ்சாலை பாதுகாப்பு</span>
+                        <span class="feature-card-sub" data-i18n="card_highway_sub">Highway Safety</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_highway_desc">ஓட்டுநர் பயன்முறை, அபாய எச்சரிக்கை &amp; அவசர உதவி</p>
+                </button>
+
+                <!-- 2. Agriculture -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="agriculture">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127806;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_agri_title">விவசாயம்</span>
+                        <span class="feature-card-sub" data-i18n="card_agri_sub">Agriculture</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_agri_desc">வானிலை, மழை/மின்னல் எச்சரிக்கை &amp; பயிர் சந்தை</p>
+                </button>
+
+                <!-- 3. Livestock -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="livestock">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128004;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_livestock_title">கால்நடை வளர்ப்பு</span>
+                        <span class="feature-card-sub" data-i18n="card_livestock_sub">Livestock</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_livestock_desc">ஆடு/மாடு சந்தை, கால்நடை மருத்துவமனை &amp; தடுப்பூசி</p>
+                </button>
+
+                <!-- 4. Weather Alerts -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="weather">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#9928;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_weather_title">வானிலை எச்சரிக்கைகள்</span>
+                        <span class="feature-card-sub" data-i18n="card_weather_sub">Weather Alerts</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_weather_desc">மாவட்ட வானிலை, பலத்த மழை மற்றும் இடி மின்னல் தகவல்</p>
+                </button>
+
+                <!-- 5. Market Prices -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="market">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128200;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_market_title">சந்தை விலைகள்</span>
+                        <span class="feature-card-sub" data-i18n="card_market_sub">Market Prices</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_market_desc">ஆடு, மாடு, கோழி, நெல் மற்றும் வரமிளகாய் விலைகள்</p>
+                </button>
+
+                <!-- 6. Nearby Services -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="nearby">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128205;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_nearby_title">அருகிலுள்ள சேவைகள்</span>
+                        <span class="feature-card-sub" data-i18n="card_nearby_sub">Nearby Services</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_nearby_desc">மருத்துவமனைகள், வாகன பழுதுபார்ப்போர் &amp; உதவிகள்</p>
+                </button>
+
+                <!-- 7. Government Schemes -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="schemes">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127963;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_schemes_title">அரசு திட்டங்கள்</span>
+                        <span class="feature-card-sub" data-i18n="card_schemes_sub">Government Schemes</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_schemes_desc">விவசாயிகள் மற்றும் கிராமப்புற நலத்திட்டங்கள்</p>
+                </button>
+
+                <!-- 8. AI Tamil Assistant -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="ai">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#129302;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_ai_title">AI தமிழ் உதவியாளர்</span>
+                        <span class="feature-card-sub" data-i18n="card_ai_sub">AI Tamil Assistant</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_ai_desc">தமிழில் கேள்விகள் கேட்டு உடனடி ஆலோசனை பெறுங்கள்</p>
+                </button>
+
+                <!-- 9. Emergency Help -->
+                <button type="button" class="feature-card card-accent-danger" data-nav-target="emergency">
+                    <div class="feature-icon-box icon-danger" aria-hidden="true">&#128680;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_emergency_title">அவசர உதவி</span>
+                        <span class="feature-card-sub" data-i18n="card_emergency_sub">Emergency Help</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_emergency_desc">108 ஆம்புலன்ஸ், 1033 நெடுஞ்சாலை &amp; 1962 கால்நடை உதவி</p>
+                </button>
+
+                <!-- 10. My Profile -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="profile">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128100;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="card_profile_title">எனது சுயவிவரம்</span>
+                        <span class="feature-card-sub" data-i18n="card_profile_sub">My Profile</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="card_profile_desc">பயனர் விவரங்கள், மொழி மற்றும் அறிவிப்பு அமைப்புகள்</p>
+                </button>
+
+                <!-- 11. Phase 7: Festival & Birthday Greetings -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="greetings">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127881;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p7_card_greetings_title">பண்டிகை &amp; பிறந்தநாள் வாழ்த்துகள்</span>
+                        <span class="feature-card-sub" data-i18n="p7_card_greetings_sub">Festival &amp; Birthday Greetings</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p7_card_greetings_desc">பொங்கல், தீபாவளி, தமிழ்ப் புத்தாண்டு வாழ்த்து அட்டைகள் &amp; 40-விநாடி குரல் வாழ்த்து</p>
+                </button>
+
+                <!-- 12. Phase 8: Ramanathapuram 3D Map -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="ramanathapuram-map">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128506;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p8_card_map_title">இராமநாதபுரம் 3D வரைபடம்</span>
+                        <span class="feature-card-sub" data-i18n="p8_card_map_sub">Ramanathapuram 3D Map</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p8_card_map_desc">3D நிலப்பரப்பு, மாவட்ட எல்லை, மருத்துவமனைகள் &amp; சாலை ஆபத்துகள்</p>
+                </button>
+            </div>
+        </main>
+
+        <!-- ==============================================================
+             D. HIGHWAY SAFETY SCREEN (Phase 4 Native GPS & Offline Hazards)
+             ============================================================== -->
+        <section id="screen-highway" class="screen-view" aria-label="Highway Safety">
+            <div class="screen-banner">
+                <h2 data-i18n="highway_screen_title">நெடுஞ்சாலை பாதுகாப்பு (Highway Safety)</h2>
+                <p data-i18n="highway_screen_desc">
+                    இரவு மற்றும் நெடுஞ்சாலை பயணங்களின் போது கவனச்சிதறல் இல்லாத பாதுகாப்புக் கட்டுப்பாட்டு அறை.
+                </p>
+            </div>
+
+            <!-- Permission / GPS Action Banner -->
+            <div id="drivingPermissionNotice" class="auth-alert error" style="display:none;" role="alert">
+                <p id="drivingPermissionText" style="margin-bottom:10px;">
+                    நெடுஞ்சாலை அபாய எச்சரிக்கைகளுக்கு இருப்பிட அனுமதி (Location Permission) தேவை.
+                </p>
+                <div class="button-stack" style="margin:0;">
+                    <button type="button" class="btn-touch btn-orange" id="btnOpenAppPermSettings" data-i18n="btn_open_app_settings">
+                        செயலி அமைப்புகளைத் திற (Open App Settings)
+                    </button>
+                    <button type="button" class="btn-touch btn-outline" id="btnOpenDeviceGpsSettings" data-i18n="btn_open_gps_settings">
+                        GPS அமைப்புகளைத் திற (Enable GPS)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Triggered Hazard Alert Box -->
+            <div id="highwayLiveAlertBox" class="auth-alert success" style="display:none;" role="status">
+                <strong id="highwayLiveAlertTitle"></strong>
+                <p id="highwayLiveAlertMessage" style="margin-top:4px;"></p>
+            </div>
+
+            <!-- Phase 5: Active Night Driving Check-in & Escalation Alert Card -->
+            <div id="nightCheckInActiveCard" class="info-card" style="display:none;border:3px solid var(--orange-primary);background-color:#0B132B;margin-bottom:14px;" role="alertdialog" aria-live="assertive">
+                <div class="info-card-header">
+                    <span class="info-card-title" style="color:#F97316;font-size:1.1rem;" data-i18n="night_checkin_active_header">
+                        இரவு நேர விழிப்புணர்வு சோதனை (Night Driving Check-in)
+                    </span>
+                    <span id="nightCountdownBadge" class="status-tag tag-danger" style="font-size:1.1rem;">10s</span>
+                </div>
+
+                <!-- Countdown State -->
+                <div id="nightCheckInPromptBlock">
+                    <h3 style="font-size:1.45rem;font-weight:700;color:#FFFFFF;margin-bottom:6px;" data-i18n="night_are_you_alert">
+                        விழிப்புடன் இருக்கிறீர்களா? (Are you alert?)
+                    </h3>
+                    <p style="font-size:1.05rem;color:#CBD5E1;margin-bottom:12px;" data-i18n="night_focus_on_driving">
+                        தயவுசெய்து கவனமாக வாகனம் ஓட்டுங்கள். (Please focus on driving.)
+                    </p>
+                    <p style="font-size:0.88rem;color:#FDBA74;margin-bottom:14px;" data-i18n="night_voice_hint">
+                        குரல் மூலம் "விழிப்புடன் இருக்கிறேன்" அல்லது "I'm awake" என்று கூறவும் (அல்லது வாகனம் பாதுகாப்பாக நின்றிருக்கும்போது கீழே அழுத்தவும்).
+                    </p>
+                    <button type="button" class="btn-touch btn-green" id="btnNightDriverRespond" style="min-height:64px;font-size:1.1rem;" data-i18n="btn_night_im_awake">
+                        &#10003; விழிப்புடன் இருக்கிறேன் (I'm Awake — Tap When Safely Stopped)
+                    </button>
+                </div>
+
+                <!-- Escalated Alarm State -->
+                <div id="nightEscalationBlock" style="display:none;">
+                    <h3 style="font-size:1.4rem;font-weight:700;color:#EF4444;margin-bottom:8px;" data-i18n="night_stop_and_rest">
+                        தயவுசெய்து பாதுகாப்பான இடத்தில் வாகனத்தை நிறுத்தி ஓய்வெடுக்கவும். (Please stop at a safe location and rest.)
+                    </h3>
+                    <p style="font-size:0.95rem;color:#CBD5E1;margin-bottom:14px;" data-i18n="night_missed_desc">
+                        அண்ணா, நீங்கள் பதிலளிக்கவில்லை. சோர்வாக இருந்தால் உடனடியாக ஓய்வெடுக்கவும்.
+                    </p>
+                    <button type="button" class="btn-touch btn-danger" id="btnNightAcknowledgeAlarm" style="min-height:64px;font-size:1.1rem;" data-i18n="btn_night_ack_alarm">
+                        &#128263; அலாரத்தை நிறுத்து (Acknowledge &amp; Stop Alarm)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Start / Stop Driving Mode Card -->
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-card-title" data-i18n="driving_mode_status_label">ஓட்டுநர் பயன்முறை நிலை (Driving Mode)</span>
+                    <span id="drivingModeBadge" class="status-tag tag-orange" data-i18n="driving_mode_inactive">நிறுத்தப்பட்டுள்ளது (Inactive)</span>
+                </div>
+
+                <div class="button-stack">
+                    <button type="button" class="btn-touch btn-green" id="btnStartDriving" data-i18n="btn_start_driving">
+                        ஓட்டுநர் பயன்முறையைத் தொடங்கு (Start Driving Mode)
+                    </button>
+                    <button type="button" class="btn-touch btn-outline" id="btnStopDriving" data-i18n="btn_stop_driving">
+                        ஓட்டுநர் பயன்முறையை நிறுத்து (Stop Driving Mode)
+                    </button>
+                </div>
+            </div>
+
+            <!-- GPS Telemetry: Status, Current Speed, Accuracy -->
+            <div class="dashboard-grid" style="margin-top: 14px;">
+                <div class="info-card">
+                    <span class="profile-field-label" data-i18n="driving_speed_label">தற்போதைய வேகம் (Current Speed)</span>
+                    <div style="font-size:1.75rem;font-weight:700;color:var(--orange-primary);margin-top:6px;">
+                        <span id="drivingSpeedValue">0</span> <small style="font-size:0.9rem;">km/h</small>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <span class="profile-field-label" data-i18n="driving_accuracy_label">துல்லியம் (Location Accuracy)</span>
+                    <div style="font-size:1.75rem;font-weight:700;color:var(--green-primary);margin-top:6px;">
+                        &plusmn;<span id="drivingAccuracyValue">0</span> <small style="font-size:0.9rem;">m</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card-list" style="margin-top: 14px;">
+                <!-- GPS Status -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <span class="info-card-title" data-i18n="gps_status_title">GPS நிலை (GPS Status)</span>
+                        <span id="gpsStatusBadge" class="status-tag tag-green">Phase 4 Active</span>
+                    </div>
+                    <p class="info-card-desc" id="gpsStatusText" style="margin-bottom:0;" data-i18n="gps_status_value">
+                        GPS தயார் நிலையில் உள்ளது (GPS Ready)
+                    </p>
+                </div>
+
+                <!-- Offline Hazard Data Status & Manual Sync -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <span class="info-card-title" data-i18n="offline_hazard_title">ஆஃப்லைன் அபாய தரவு (Offline Hazard Data)</span>
+                        <span id="offlineHazardCountBadge" class="status-tag tag-green">0 Hazards</span>
+                    </div>
+                    <p class="info-card-desc" id="offlineHazardSyncText" data-i18n="offline_hazard_value">
+                        கடைசி ஒத்திசைவு (Last Sync): இன்னும் ஒத்திசைக்கப்படவில்லை
+                    </p>
+                    <button type="button" class="btn-touch btn-orange" id="btnSyncHazardsNow" data-i18n="btn_sync_hazards_now">
+                        அபாய தரவுகளைப் புதுப்பி (Refresh Hazard Data)
+                    </button>
+                </div>
+
+                <!-- Voice Warning Settings, Alert Language Selector & Test Voice -->
+                <div class="info-card">
+                    <div class="setting-row">
+                        <div>
+                            <div class="info-card-title" data-i18n="voice_alert_title">குரல் எச்சரிக்கை (Voice Warnings)</div>
+                            <p class="info-card-desc" id="voiceStatusSubtext" style="margin-bottom:0;" data-i18n="voice_alert_desc">
+                                1 கி.மீ தொலைவில் விபத்து அபாயப் பகுதிகள் மற்றும் வளைவுகளைக் குரல் மூலம் அறிவிக்கும்
+                            </p>
+                        </div>
+                        <label class="toggle-switch" aria-label="Voice Alert Settings">
+                            <input type="checkbox" id="toggleVoiceAlert" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+                        <label for="selectWarningLanguage" class="info-card-title" data-i18n="warning_lang_label">
+                            எச்சரிக்கை மொழி (Alert Warning Language)
+                        </label>
+                        <select id="selectWarningLanguage" class="auth-select" style="margin-top:6px;">
+                            <option value="ta">தமிழ் (Tamil Voice Warning)</option>
+                            <option value="en">English (English Voice Warning)</option>
+                        </select>
+                        <button type="button" class="btn-touch btn-outline" id="btnTestVoiceWarning" style="margin-top:10px;" data-i18n="btn_test_voice">
+                            &#128266; குரல் எச்சரிக்கையைச் சோதிக்கவும் (Test Voice Warning)
+                        </button>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <div class="info-card-title" data-i18n="drowsiness_alert_title">இரவு நேர விழிப்புணர்வு சோதனை (Night Driving Check-in: 11 PM – 4 AM)</div>
+                            <p class="info-card-desc" id="nightScheduleSubtext" style="margin-bottom:0;" data-i18n="drowsiness_alert_desc">
+                                இரவு 11:00 மணி முதல் அதிகாலை 4:00 மணி வரை ஓட்டுநர் விழிப்புணர்வைச் சரிபார்க்கும்
+                            </p>
+                        </div>
+                        <label class="toggle-switch" aria-label="Night Driving Check-in">
+                            <input type="checkbox" id="toggleDrowsinessAlert" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+                        <label for="selectNightInterval" class="info-card-title" data-i18n="night_interval_label">
+                            சோதனை இடைவெளி (Check-in Interval)
+                        </label>
+                        <select id="selectNightInterval" class="auth-select" style="margin-top:6px;">
+                            <option value="20" data-i18n="night_interval_20">20 நிமிடங்கள் (20 Minutes - Default)</option>
+                            <option value="15" data-i18n="night_interval_15">15 நிமிடங்கள் (15 Minutes)</option>
+                        </select>
+
+                        <div class="button-stack" style="margin-top:12px;">
+                            <button type="button" class="btn-touch btn-outline" id="btnTestNightPrompt" data-i18n="btn_test_night_prompt">
+                                &#128266; இரவு நேர குரல் வினாவைச் சோதி (Test Voice Prompt)
+                            </button>
+                            <button type="button" class="btn-touch btn-outline" id="btnTestNightAlarm" data-i18n="btn_test_night_alarm">
+                                &#128276; பாதுகாப்பு அலாரத்தைச் சோதி (Test Alarm Sound)
+                            </button>
+                            <button type="button" class="btn-touch btn-orange" id="btnTriggerTestCheckIn" data-i18n="btn_test_live_checkin">
+                                &#9201; 10-விநாடி விழிப்புணர்வு சோதனையைத் தொடங்கு (Test 10s Check-in Now)
+                            </button>
+                            <button type="button" class="btn-touch btn-outline" id="btnRequestMicPerm" data-i18n="btn_enable_mic_perm">
+                                &#127908; குரல் பதிலுக்கு ஒலிவாங்கி அனுமதி வழங்கவும் (Enable Mic for Voice Response)
+                            </button>
+                        </div>
+
+                        <div class="notice-banner" style="margin-top:12px;margin-bottom:0;" data-i18n="night_safety_disclaimer">
+                            முக்கிய அறிவிப்பு: இந்த வசதி நினைவூட்டல்கள் மற்றும் விழிப்புணர்வு சோதனைகளை மட்டுமே வழங்குகிறது. நீங்கள் தூக்கக் கலக்கத்தில் இருக்கிறீர்களா என்பதைத் தொலைபேசியால் உறுதியாகக் கண்டறிய முடியாது. சோர்வாக உணர்ந்தால், பாதுகாப்பான இடத்தில் வாகனத்தை நிறுத்தி ஓய்வெடுக்கவும். (This feature provides reminders and check-ins. It cannot reliably detect whether you are sleepy. If you feel tired, stop at a safe place and rest.)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 5: Local Night Check-in History -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <span class="info-card-title" data-i18n="night_history_title">இரவு நேர சோதனை வரலாறு (Local Check-in History)</span>
+                        <span class="status-tag tag-green">Offline Stored</span>
+                    </div>
+                    <div id="nightCheckInHistoryList" class="info-card-desc" style="margin-bottom:0;" data-i18n="night_history_empty">
+                        இன்னும் இரவு நேர சோதனை பதிவுகள் இல்லை (No night check-in records yet)
+                    </div>
+                </div>
+
+                <!-- Emergency Dialer Buttons (ACTION_DIAL with User Confirmation) -->
+                <div class="button-stack">
+                    <button type="button" class="btn-touch btn-orange" data-dial-number="1033" data-i18n="btn_highway_assist">
+                        &#128222; நெடுஞ்சாலை உதவி அழைப்பு (1033)
+                    </button>
+                    <button type="button" class="btn-touch btn-danger" data-dial-number="108" data-i18n="btn_ambulance_emergency">
+                        &#128680; ஆம்புலன்ஸ் அவசர அழைப்பு (108)
+                    </button>
+                </div>
+
+                <div class="notice-banner" data-i18n="highway_phase_notice">
+                    தனியுரிமை மற்றும் பாதுகாப்புக் குறிப்பு: ஓட்டுநர் பயன்முறை செயலில் இருக்கும்போது மட்டுமே GPS இருப்பிடம் கண்காணிக்கப்படுகிறது. உங்கள் இருப்பிடத் தரவு சேவையகத்திற்குத் தொடர்ந்து பதிவேற்றப்படுவதில்லை.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             E. PHASE 6 - 1. AGRICULTURE & LIVESTOCK DASHBOARD (8 Feature Cards)
+             ============================================================== -->
+        <section id="screen-agriculture" class="screen-view" aria-label="Agriculture and Livestock Dashboard">
+            <div class="screen-banner">
+                <h2 data-i18n="agri_dash_title">விவசாயம் மற்றும் கால்நடை சேவைகள்</h2>
+                <p data-i18n="agri_dash_desc">
+                    வானிலை எச்சரிக்கை, சந்தை விலை, அரசு திட்டங்கள், தடுப்பூசி முகாம்கள், கால்நடை மருத்துவமனைகள் மற்றும் சந்தை.
+                </p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- 1. Weather and Rain Alerts -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="weather">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#9928;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_weather_title">வானிலை எச்சரிக்கை</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_weather_sub">Weather and Rain Alerts</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_weather_desc">நேரடி வெப்பநிலை, ஈரப்பதம், மழை மற்றும் இடி மின்னல் முன்னறிவிப்பு</p>
+                </button>
+
+                <!-- 2. Market Prices -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="market">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128200;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_market_title">சந்தை விலை</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_market_sub">Market Prices</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_market_desc">ஆடு, மாடு, கோழி, நெல், வரமிளகாய் விலைகள் &amp; காலை 6:30 குரல் அறிவிப்பு</p>
+                </button>
+
+                <!-- 3. Government Schemes -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="schemes">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127963;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_schemes_title">அரசு திட்டங்கள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_schemes_sub">Government Schemes</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_schemes_desc">சரிபார்க்கப்பட்ட வேளாண் மற்றும் கால்நடை நலத்திட்டங்கள்</p>
+                </button>
+
+                <!-- 4. Vaccination Camps -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="vaccination-camps">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128137;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_camps_title">தடுப்பூசி முகாம்கள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_camps_sub">Vaccination Camps</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_camps_desc">மாவட்ட வாரியான கால்நடை தடுப்பூசி முகாம்கள் &amp; நினைவூட்டல்</p>
+                </button>
+
+                <!-- 5. Veterinary Hospitals -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="veterinary-hospitals">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127973;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_hospitals_title">கால்நடை மருத்துவமனைகள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_hospitals_sub">Veterinary Hospitals</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_hospitals_desc">அருகிலுள்ள அரசு கால்நடை மருத்துவமனைகள், தொலைபேசி &amp; வரைபடம்</p>
+                </button>
+
+                <!-- 6. Veterinary Ambulance (1962) -->
+                <button type="button" class="feature-card card-accent-danger" data-nav-target="veterinary-ambulance">
+                    <div class="feature-icon-box icon-danger" aria-hidden="true">&#128657;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_ambulance_title">கால்நடை ஆம்புலன்ஸ் (1962)</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_ambulance_sub">Veterinary Ambulance</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_ambulance_desc">அவசர நடமாடும் கால்நடை மருத்துவ ஊர்தி அழைப்பு (1962)</p>
+                </button>
+
+                <!-- 7. Livestock Marketplace -->
+                <button type="button" class="feature-card card-accent-green" data-nav-target="marketplace">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128004;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_marketplace_title">கால்நடை சந்தை</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_marketplace_sub">Livestock Marketplace</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_marketplace_desc">நிர்வாகி சரிபார்த்த ஆடு மற்றும் மாடு விற்பனை விளம்பரங்கள்</p>
+                </button>
+
+                <!-- 8. My Livestock Reminders -->
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="my-livestock">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128276;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_reminders_title">எனது கால்நடை நினைவூட்டல்கள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_reminders_sub">My Livestock Reminders</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_reminders_desc">உங்கள் கால்நடைகள் மற்றும் மருத்துவர் பரிந்துரைத்த தடுப்பூசி நினைவூட்டல்கள்</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             F. LIVESTOCK HUB SCREEN (Quick Access to Livestock Features)
+             ============================================================== -->
+        <section id="screen-livestock" class="screen-view" aria-label="Livestock Services">
+            <div class="screen-banner">
+                <h2 data-i18n="livestock_screen_title">கால்நடை வளர்ப்பு (Livestock)</h2>
+                <p data-i18n="livestock_screen_desc">
+                    ஆடு, மாடு வளர்ப்போருக்கான சந்தை, கால்நடை மருத்துவமனை மற்றும் அவசர ஆம்புலன்ஸ் சேவைகள்.
+                </p>
+            </div>
+
+            <div class="dashboard-grid">
+                <button type="button" class="feature-card card-accent-green" data-nav-target="marketplace">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128004;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_marketplace_title">கால்நடை சந்தை</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_marketplace_sub">Livestock Marketplace</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_marketplace_desc">நிர்வாகி சரிபார்த்த ஆடு மற்றும் மாடு விற்பனை விளம்பரங்கள்</p>
+                </button>
+
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="my-livestock">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128276;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_reminders_title">எனது கால்நடை நினைவூட்டல்கள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_reminders_sub">My Livestock Reminders</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_reminders_desc">உங்கள் கால்நடைகள் மற்றும் மருத்துவர் பரிந்துரைத்த தடுப்பூசி நினைவூட்டல்கள்</p>
+                </button>
+
+                <button type="button" class="feature-card card-accent-orange" data-nav-target="vaccination-camps">
+                    <div class="feature-icon-box icon-orange" aria-hidden="true">&#128137;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_camps_title">தடுப்பூசி முகாம்கள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_camps_sub">Vaccination Camps</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_camps_desc">மாவட்ட வாரியான கால்நடை தடுப்பூசி முகாம்கள் &amp; நினைவூட்டல்</p>
+                </button>
+
+                <button type="button" class="feature-card card-accent-green" data-nav-target="veterinary-hospitals">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#127973;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_hospitals_title">கால்நடை மருத்துவமனைகள்</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_hospitals_sub">Veterinary Hospitals</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_hospitals_desc">அருகிலுள்ள அரசு கால்நடை மருத்துவமனைகள், தொலைபேசி &amp; வரைபடம்</p>
+                </button>
+
+                <button type="button" class="feature-card card-accent-danger" data-nav-target="veterinary-ambulance">
+                    <div class="feature-icon-box icon-danger" aria-hidden="true">&#128657;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_ambulance_title">கால்நடை ஆம்புலன்ஸ் (1962)</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_ambulance_sub">Veterinary Ambulance</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_ambulance_desc">அவசர நடமாடும் கால்நடை மருத்துவ ஊர்தி அழைப்பு (1962)</p>
+                </button>
+
+                <button type="button" class="feature-card card-accent-green" data-nav-target="market">
+                    <div class="feature-icon-box icon-green" aria-hidden="true">&#128200;</div>
+                    <div>
+                        <span class="feature-card-title" data-i18n="p6_card_market_title">சந்தை விலை</span>
+                        <span class="feature-card-sub" data-i18n="p6_card_market_sub">Market Prices</span>
+                    </div>
+                    <p class="feature-card-desc" data-i18n="p6_card_market_desc">ஆடு, மாடு, கோழி, நெல், வரமிளகாய் விலைகள் &amp; காலை 6:30 குரல் அறிவிப்பு</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             G. PHASE 6 - 3 & 4. MARKET PRICES & DAILY 6:30 AM SPOKEN PRICES
+             ============================================================== -->
+        <section id="screen-market" class="screen-view" aria-label="Market Prices">
+            <div class="screen-banner">
+                <h2 data-i18n="market_screen_title">சந்தை விலைகள் (Market Prices)</h2>
+                <p data-i18n="market_screen_desc">
+                    தமிழ்நாடு கால்நடை மற்றும் வேளாண் சந்தைகளின் அதிகாரப்பூர்வ விலை நிலவரம்.
+                </p>
+            </div>
+
+            <!-- Daily 6:30 AM Spoken Market Prices Card -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <div class="setting-row" style="border-bottom:none;padding-bottom:6px;">
+                    <div>
+                        <div class="info-card-title" data-i18n="market_spoken_card_title">தினசரி காலை 6:30 குரல் சந்தை விலை அறிவிப்பு</div>
+                        <p class="info-card-desc" id="dailySpokenScheduleSubtext" style="margin-bottom:0;" data-i18n="market_spoken_card_desc">
+                            தினமும் காலை 6:30 மணிக்கு சரிபார்க்கப்பட்ட சந்தை விலைகளைத் தமிழில் அல்லது ஆங்கிலத்தில் வாசிக்கும்.
+                        </p>
+                    </div>
+                    <label class="toggle-switch" aria-label="Daily 6:30 AM Spoken Market Prices">
+                        <input type="checkbox" id="toggleDailySpokenPrices" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <button type="button" class="btn-touch btn-orange" id="btnSpeakMarketPricesNow" style="margin-top:8px;" data-i18n="market_speak_now_btn">
+                    &#128266; இப்போது சந்தை விலைகளைக் குரலில் கேள் (Speak Market Prices Now)
+                </button>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                    <div>
+                        <select id="marketProductFilter" class="auth-select" aria-label="Filter by Product">
+                            <option value="" data-i18n="market_filter_all_products">அனைத்துப் பொருட்களும் (All Products)</option>
+                            <option value="goat" data-i18n="market_item_goat">ஆடு (Goat)</option>
+                            <option value="cow" data-i18n="market_item_cow">மாடு (Cow)</option>
+                            <option value="chicken" data-i18n="market_item_chicken">கோழி (Chicken)</option>
+                            <option value="paddy" data-i18n="market_item_paddy">நெல் (Paddy)</option>
+                            <option value="red_chilli" data-i18n="market_item_chilli">வரமிளகாய் (Red Chilli)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="marketDistrictFilter" class="auth-select" aria-label="Filter by District">
+                            <option value="" data-i18n="market_filter_all_districts">அனைத்து மாவட்டங்களும் (All Districts)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="marketSortSelect" class="auth-select" aria-label="Sort Market Prices">
+                            <option value="latest" data-i18n="market_sort_latest">புதிய விலை முதலில் (Latest First)</option>
+                            <option value="price_desc" data-i18n="market_sort_high">அதிக விலை (Highest Price)</option>
+                            <option value="price_asc" data-i18n="market_sort_low">குறைந்த விலை (Lowest Price)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                    <input type="text" id="marketNameSearchInput" class="auth-input" data-i18n-placeholder="market_search_placeholder" placeholder="சந்தை பெயரைத் தேடுக (Search market name)...">
+                    <button type="button" class="btn-touch btn-green" id="btnFilterMarketPrices" style="width:auto;padding:0 18px;">
+                        &#128269;
+                    </button>
+                </div>
+            </div>
+
+            <div id="marketAlertBanner" class="auth-alert" role="status"></div>
+
+            <!-- Market Price Cards & History Container -->
+            <div id="marketPricesContainer" class="info-card-list"></div>
+        </section>
+
+        <!-- ==============================================================
+             H. PHASE 7 - 1, 2 & 3. UNGALIN NANBAN AI – உங்களின் நண்பன் AI
+             ============================================================== -->
+        <section id="screen-ai" class="screen-view" aria-label="Ungalin Nanban AI Assistant">
+            <div class="screen-banner">
+                <h2 data-i18n="p7_ai_brand_title">Ungalin Nanban AI – உங்களின் நண்பன் AI</h2>
+                <p data-i18n="p7_ai_brand_desc">
+                    விவசாயம், கால்நடை பராமரிப்பு, வானிலை, அரசு திட்டங்கள், சாலைப் பாதுகாப்பு மற்றும் பொது அறிவுக்கான இருமொழி AI உதவியாளர்.
+                </p>
+            </div>
+
+            <!-- Language Switcher, Auto-Voice Toggle & Clear History Toolbar -->
+            <div class="info-card" style="margin-bottom: 12px; padding: 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div class="auth-lang-bar" style="margin:0;" role="group" aria-label="AI Chat Language">
+                        <button type="button" class="auth-lang-pill active" data-ai-lang="ta">தமிழ்</button>
+                        <button type="button" class="auth-lang-pill" data-ai-lang="en">English</button>
+                    </div>
+                    <button type="button" class="chip-btn" id="btnClearAiHistory" data-i18n="p7_ai_clear_btn">
+                        🗑️ உரையாடலை அழி (Clear Chat)
+                    </button>
+                </div>
+
+                <!-- Voice Output Controls: Play, Stop, Speak Again & Auto-Voice Preference -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+                    <button type="button" class="chip-btn" id="btnAiTtsPlay" data-i18n="p7_tts_play_btn">&#9654; வாசி (Play)</button>
+                    <button type="button" class="chip-btn" id="btnAiTtsStop" data-i18n="p7_tts_stop_btn">&#9209; நிறுத்து (Stop)</button>
+                    <button type="button" class="chip-btn" id="btnAiTtsReplay" data-i18n="p7_tts_replay_btn">&#8635; மீண்டும் வாசி (Speak Again)</button>
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;margin-left:auto;cursor:pointer;">
+                        <input type="checkbox" id="chkAiAutoVoiceOutput">
+                        <span data-i18n="p7_tts_auto_label">தானாக வாசி (Auto-Read)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Suggested Questions Chips (6 Domains) -->
+            <div class="info-card" style="margin-bottom: 12px; padding: 12px;">
+                <div style="font-size:0.84rem;font-weight:600;color:var(--orange-primary);margin-bottom:8px;" data-i18n="p7_ai_suggested_heading">
+                    பரிந்துரைக்கப்பட்ட கேள்விகள் (Suggested Questions)
+                </div>
+                <div id="aiSuggestedChipsContainer" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+            </div>
+
+            <div id="aiAlertBanner" class="auth-alert" role="alert"></div>
+
+            <!-- AI Chat Message Bubbles Container -->
+            <div class="chat-container">
+                <div class="chat-messages" id="aiChatMessages" aria-live="polite">
+                    <div class="chat-bubble assistant" data-i18n="ai_welcome_msg_ta">
+                        வணக்கம்! நான் உங்களின் நண்பன் AI உதவியாளர். விவசாயம், கால்நடை பராமரிப்பு அல்லது நெடுஞ்சாலை பாதுகாப்பு குறித்த உங்கள் கேள்விகளைத் தமிழிலோ ஆங்கிலத்திலோ உள்ளிடவும்.
+                    </div>
+                </div>
+
+                <!-- Loading Indicator while generating response -->
+                <div id="aiLoadingIndicator" style="display:none;padding:8px 14px;font-size:0.86rem;color:var(--orange-primary);font-weight:600;" data-i18n="p7_ai_loading_text">
+                    உங்களின் நண்பன் AI பதிலைத் தயாரிக்கிறது... (Generating response...)
+                </div>
+
+                <!-- Voice Input Status Banner -->
+                <div id="aiVoiceStatusBanner" style="display:none;padding:8px 14px;font-size:0.84rem;color:var(--green-primary);font-weight:600;"></div>
+
+                <div class="chat-controls">
+                    <form id="aiChatForm" class="chat-input-row" autocomplete="off">
+                        <input
+                            type="text"
+                            id="aiChatInput"
+                            class="chat-input"
+                            maxlength="1000"
+                            data-i18n-placeholder="ai_input_placeholder"
+                            placeholder="உங்கள் கேள்வியை இங்கே தட்டச்சு செய்யவும்..."
+                            required
+                        >
+                        <button type="submit" class="chat-send-btn" id="btnAiSend" data-i18n="ai_send_btn">அனுப்பு</button>
+                    </form>
+                    <button type="button" class="btn-touch btn-outline" id="btnAiVoiceInput" data-i18n="p7_ai_voice_input_btn">
+                        &#127908; குரல் மூலம் கேள் (Voice Input)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mandatory AI Safety Notice -->
+            <div class="notice-banner" style="margin-top: 12px;" data-i18n="p7_ai_safety_banner">
+                முக்கிய குறிப்பு: AI பதில்களில் பிழைகள் இருக்கலாம்; இவை அதிகாரப்பூர்வத் தகவல் அல்ல. அரசு திட்டங்களுக்கு அதிகாரப்பூர்வ இணைப்புகளையும், கால்நடை/பயிர் சிகிச்சைக்கு தகுதிவாய்ந்த மருத்துவர் அல்லது வேளாண் அலுவலரையும் அணுகவும்.
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             H2. PHASE 7 - 4, 5 & 6. FESTIVAL GREETINGS, SHAREABLE CARDS
+                 & ~40-SECOND PERSONALIZED SPOKEN GREETINGS
+             ============================================================== -->
+        <section id="screen-greetings" class="screen-view" aria-label="Festival and Birthday Greetings">
+            <div class="screen-banner">
+                <h2 data-i18n="p7_greetings_screen_title">பண்டிகை &amp; தனிப்பயன் பிறந்தநாள் வாழ்த்துகள்</h2>
+                <p data-i18n="p7_greetings_screen_desc">
+                    உங்கள் பெயருடன் கூடிய ~40-விநாடி குரல் வாழ்த்து மற்றும் வாட்ஸ்அப்பில் பகிரக்கூடிய வாழ்த்து அட்டைகள்.
+                </p>
+            </div>
+
+            <!-- Personalized Birthday Greeting Card & ~40-Second Spoken Player -->
+            <div class="info-card" id="birthdayGreetingCardBox" style="border:2px solid var(--orange-primary);margin-bottom:14px;">
+                <div class="info-card-header">
+                    <h3 class="info-card-title" data-i18n="p7_bday_card_heading">🎂 தனிப்பயன் பிறந்தநாள் வாழ்த்து (7:00 AM)</h3>
+                    <span id="bdayScheduleStatusBadge" class="status-tag tag-green">7:00 AM Local</span>
+                </div>
+                <p class="info-card-desc" id="bdayShortGreetingText" style="font-size:1rem;font-weight:600;color:var(--text-primary);">
+                    இனிய பிறந்தநாள் வாழ்த்துகள்! உங்கள் வாழ்க்கையில் மகிழ்ச்சி, ஆரோக்கியம் மற்றும் வெற்றி நிறைந்திருக்கட்டும்.
+                </p>
+                <p class="info-card-desc" id="bdayLong40sPreviewText" style="font-size:0.86rem;"></p>
+
+                <div class="button-stack">
+                    <button type="button" class="btn-touch btn-orange" id="btnPlay40sBirthdayGreeting" data-i18n="p7_bday_play_40s_btn">
+                        &#128266; ~40-விநாடி பிறந்தநாள் குரல் வாழ்த்தைக் கேள் (Play 40s Greeting)
+                    </button>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-touch btn-outline" id="btnStopGreetingSpeech" style="flex:1;" data-i18n="p7_tts_stop_btn">
+                            &#9209; நிறுத்து (Stop)
+                        </button>
+                        <button type="button" class="btn-touch btn-green" id="btnShareBirthdayGreeting" style="flex:1;" data-i18n="p7_fest_share_sheet_btn">
+                            &#128228; வாழ்த்தைப் பகிர் (Share)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shareable Festival Card Preview Modal / Spotlight Card -->
+            <div id="festivalCardPreviewSpotlight" class="info-card" style="display:none;border:3px solid var(--green-primary);background:linear-gradient(145deg, #0B132B, #1E293B);margin-bottom:14px;">
+                <div style="text-align:center;padding:12px 6px;">
+                    <div class="app-logo-badge" style="margin:0 auto 8px;width:48px;height:48px;font-size:1.4rem;">உ</div>
+                    <div style="font-size:0.78rem;color:#FDBA74;letter-spacing:0.05em;">UNGALIN NANBAN • உங்களின் நண்பன்</div>
+                    <h3 id="previewCardTitle" style="font-size:1.35rem;color:#FFFFFF;margin:8px 0;"></h3>
+                    <p id="previewCardFestivalBadge" style="font-size:0.85rem;color:#4ADE80;font-weight:600;margin-bottom:10px;"></p>
+                    <p id="previewCardMessage" style="font-size:0.98rem;color:#E2E8F0;line-height:1.55;margin-bottom:12px;"></p>
+                    <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);text-align:left;font-size:0.84rem;color:#CBD5E1;margin-bottom:12px;">
+                        <strong style="color:#F97316;">🎙️ ~40-Second Personalized Voice Greeting:</strong>
+                        <p id="previewCard40sScript" style="margin-top:4px;margin-bottom:0;"></p>
+                    </div>
+                    <div class="button-stack">
+                        <button type="button" class="btn-touch btn-orange" id="btnPlayPreview40sSpeech" data-i18n="p7_fest_play_40s_btn">
+                            &#128266; ~40-விநாடி குரல் வாழ்த்து (Play 40s Speech)
+                        </button>
+                        <button type="button" class="btn-touch btn-green" id="btnSharePreviewWhatsApp" data-i18n="p7_fest_share_whatsapp_btn">
+                            &#128172; WhatsApp-ல் பகிர் (Share to WhatsApp)
+                        </button>
+                        <button type="button" class="btn-touch btn-outline" id="btnSharePreviewAndroidSheet" data-i18n="p7_fest_share_sheet_btn">
+                            &#128228; பகிர் (Android Share Sheet)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-heading" style="margin-bottom: 10px;" data-i18n="p7_fest_section_heading">
+                🎉 தமிழ்நாடு பண்டிகை வாழ்த்து அட்டைகள் (Festival Greeting Cards)
+            </h3>
+            <div id="festivalGreetingsListContainer" class="info-card-list"></div>
+        </section>
+
+        <!-- ==============================================================
+             I. PROFILE SCREEN & PHASE 6 NOTIFICATION PREFERENCES
+             ============================================================== -->
+        <section id="screen-profile" class="screen-view" aria-label="My Profile">
+            <div class="screen-banner">
+                <h2 data-i18n="profile_screen_title">எனது சுயவிவரம் (My Profile)</h2>
+                <p data-i18n="profile_screen_desc">
+                    உங்கள் சரிபார்க்கப்பட்ட கணக்கு விவரங்கள், மொழி மற்றும் அறிவிப்பு விருப்பத்தேர்வுகள்.
+                </p>
+            </div>
+
+            <div class="info-card">
+                <div style="margin-bottom: 14px;">
+                    <span class="status-tag tag-green" id="profileVerifiedBadge" data-i18n="profile_verified_badge">
+                        &#10003; மின்னஞ்சல் OTP மூலம் சரிபார்க்கப்பட்ட கணக்கு
+                    </span>
+                </div>
+
+                <div class="profile-field-group">
+                    <span class="profile-field-label" data-i18n="profile_name_label">பயனர் பெயர் (User Name)</span>
+                    <div class="profile-field-box" id="profileNameValue">—</div>
+                </div>
+
+                <div class="profile-field-group">
+                    <span class="profile-field-label" data-i18n="profile_email_label">மின்னஞ்சல் (Email)</span>
+                    <div class="profile-field-box" id="profileEmailValue">—</div>
+                </div>
+
+                <div class="profile-field-group">
+                    <span class="profile-field-label" data-i18n="profile_phone_label">கைபேசி எண் (Mobile Number)</span>
+                    <div class="profile-field-box" id="profilePhoneValue">—</div>
+                </div>
+
+                <div class="profile-field-group">
+                    <span class="profile-field-label" data-i18n="profile_district_label">மாவட்டம் (District)</span>
+                    <div class="profile-field-box" id="profileDistrictValue">—</div>
+                </div>
+
+                <div class="profile-field-group">
+                    <span class="profile-field-label" data-i18n="profile_lang_label">விருப்ப மொழி (Preferred Language)</span>
+                    <div class="profile-field-box" id="profileLangValue">தமிழ் (Tamil)</div>
+                    <div class="button-stack" style="margin: 8px 0 0;">
+                        <button type="button" class="btn-touch btn-outline" data-nav-target="language">
+                            தமிழ் / English
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 7: AI Assistant, Voice Input/Output & Personalized Birthday/Festival Greeting Settings -->
+            <div class="info-card" style="margin-top: 14px;">
+                <h3 class="info-card-title" style="margin-bottom: 10px;" data-i18n="p7_settings_title">
+                    AI உதவியாளர், குரல் &amp; வாழ்த்து அமைப்புகள் (Phase 7 Settings)
+                </h3>
+
+                <div id="greetingPrefsAlertBox" class="auth-alert" role="alert"></div>
+
+                <div class="auth-form-group" style="margin-bottom: 10px;">
+                    <label for="prefDobInput" class="auth-label" data-i18n="p7_pref_dob_label">
+                        பிறந்த தேதி (Date of Birth - விருப்பத்தேர்வு / Optional)
+                    </label>
+                    <input type="date" id="prefDobInput" class="auth-input">
+                </div>
+
+                <label class="auth-checkbox-row" for="prefDobConsentCheck" style="margin-bottom: 12px;">
+                    <input type="checkbox" id="prefDobConsentCheck">
+                    <span style="font-size: 0.85rem; line-height: 1.4;" data-i18n="p7_pref_dob_consent_label">
+                        எனது பிறந்தநாளன்று காலை 7:00 மணிக்கு வாழ்த்து அறிவிப்பு பெற சம்மதிக்கிறேன் (I consent to use my DOB for birthday greetings)
+                    </span>
+                </label>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_ai_enabled">உங்களின் நண்பன் AI உதவியாளர் (Enable AI Assistant)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefAiAssistantEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_voice_in">குரல் உள்ளீடு (Enable Microphone Voice Input)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefVoiceInputEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_voice_out">AI பதில்களைத் தானாகக் குரலில் வாசி (Auto Voice Output)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefVoiceOutputEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_bday_enabled">பிறந்தநாள் காலை 7:00 மணி வாழ்த்து அறிவிப்பு (Birthday Greeting at 7:00 AM)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefBirthdayGreetingEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_fest_enabled">பண்டிகை வாழ்த்து அறிவிப்புகள் (Festival Notifications)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefFestivalNotifEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="p7_pref_sound_enabled">வாழ்த்து ஒலி (Greeting Sound)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefGreetingSoundEnabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="button-stack" style="margin-top: 10px;">
+                    <button type="button" class="btn-touch btn-green" id="btnSaveGreetingPreferences" data-i18n="p7_pref_save_btn">
+                        வாழ்த்து &amp; AI அமைப்புகளைச் சேமி (Save Greeting &amp; AI Settings)
+                    </button>
+                    <button type="button" class="btn-touch btn-orange" data-nav-target="greetings">
+                        &#127881; பண்டிகை &amp; பிறந்தநாள் வாழ்த்து அட்டைகளைத் திற (Open Greetings)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Phase 6: Granular Notification Preferences (Persisted in MySQL & Native Android) -->
+            <div class="info-card" style="margin-top: 14px;">
+                <h3 class="info-card-title" style="margin-bottom: 8px;" data-i18n="profile_notif_title">
+                    அறிவிப்பு அமைப்புகள் (Notification Settings)
+                </h3>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_rain_label">மழை முன்னறிவிப்பு எச்சரிக்கைகள் (Rain Alerts)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefRainAlerts" data-notif-pref="rain_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_lightning_label">இடி மின்னல் எச்சரிக்கைகள் (Lightning Alerts)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefLightningAlerts" data-notif-pref="lightning_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_market_label">புதிய சந்தை விலை அறிவிப்புகள் (Verified Market Price Alerts)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefMarketAlerts" data-notif-pref="market_price_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_daily_spoken_label">தினசரி காலை 6:30 குரல் சந்தை விலை (Daily 6:30 AM Spoken Prices)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefDailySpokenPrices" data-notif-pref="daily_spoken_market_prices" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_scheme_label">அரசு திட்டக் காலக்கெடு நினைவூட்டல்கள் (Scheme Deadline Alerts)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefSchemeAlerts" data-notif-pref="scheme_deadline_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_camp_label">தடுப்பூசி முகாம் அறிவிப்புகள் (Upcoming Vaccination Camps)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefCampAlerts" data-notif-pref="vaccination_camp_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_livestock_rem_label">எனது கால்நடை தடுப்பூசி நினைவூட்டல்கள் (Personal Livestock Reminders)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefLivestockRemAlerts" data-notif-pref="livestock_reminder_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span data-i18n="notif_marketplace_label">கால்நடை சந்தை ஒப்புதல் அறிவிப்புகள் (Marketplace Approval/Rejection)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="prefMarketplaceAlerts" data-notif-pref="marketplace_status_alerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="button-stack" style="margin-top: 16px;">
+                <button type="button" class="btn-touch btn-danger" id="btnProfileLogout" data-i18n="profile_logout_btn">
+                    வெளியேறு (Logout)
+                </button>
+                <button type="button" class="btn-touch btn-outline" id="btnProfileDeleteAccount" style="color:#ef4444;border-color:#ef4444;margin-top:8px;">
+                    🗑️ கணக்கை நிரந்தரமாக நீக்கு (Delete Account)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             J. PHASE 6 - 2. WEATHER AND RAIN ALERTS SCREEN
+             ============================================================== -->
+        <section id="screen-weather" class="screen-view" aria-label="Weather and Rain Alerts">
+            <div class="screen-banner">
+                <h2 data-i18n="weather_screen_title">வானிலை எச்சரிக்கைகள் (Weather Alerts)</h2>
+                <p data-i18n="weather_screen_desc">
+                    தமிழ்நாட்டின் 38 மாவட்டங்களுக்கான வானிலை, மழை மற்றும் இடி மின்னல் எச்சரிக்கைப் பலகை.
+                </p>
+            </div>
+
+            <div class="info-card" style="margin-bottom: 14px;">
+                <label for="weatherDistrictSelect" class="auth-label" data-i18n="weather_select_district_label">
+                    மாவட்டத்தைத் தேர்ந்தெடுக்கவும் (Select District)
+                </label>
+                <select id="weatherDistrictSelect" class="auth-select" style="margin-top: 6px;"></select>
+                <div class="button-stack" style="margin-top: 10px;">
+                    <button type="button" class="btn-touch btn-orange" id="btnRefreshWeather" data-i18n="weather_refresh_btn">
+                        வானிலையைப் புதுப்பி (Refresh Weather)
+                    </button>
+                    <button type="button" class="btn-touch btn-outline" id="btnWeatherUseLocation" data-i18n="weather_use_my_location_btn">
+                        &#128205; எனது தற்போதைய இருப்பிடம் (Use Current Location)
+                    </button>
+                </div>
+            </div>
+
+            <div id="weatherErrorBox" class="auth-alert" role="alert"></div>
+
+            <!-- Active Rain / Lightning Alerts Banner -->
+            <div id="weatherActiveAlertsBox" class="info-card" style="display:none;border:2px solid var(--orange-primary);margin-bottom:14px;"></div>
+
+            <!-- Current Weather Telemetry Grid -->
+            <div id="weatherCurrentContainer" class="info-card" style="margin-bottom: 14px;">
+                <div class="info-card-header">
+                    <h3 class="info-card-title" id="weatherLocationHeading">வானிலை ஏற்றப்படுகிறது...</h3>
+                    <span id="weatherConditionBadge" class="status-tag tag-green">—</span>
+                </div>
+                <div class="dashboard-grid" style="margin-top: 10px;">
+                    <div class="info-card">
+                        <span class="profile-field-label" data-i18n="weather_temp_label">வெப்பநிலை (Temperature)</span>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--orange-primary);margin-top:4px;" id="weatherTempValue">-- °C</div>
+                    </div>
+                    <div class="info-card">
+                        <span class="profile-field-label" data-i18n="weather_humidity_label">ஈரப்பதம் (Humidity)</span>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--green-primary);margin-top:4px;" id="weatherHumidityValue">-- %</div>
+                    </div>
+                    <div class="info-card">
+                        <span class="profile-field-label" data-i18n="weather_rain_prob_label">மழை வாய்ப்பு (Rain Probability)</span>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--orange-primary);margin-top:4px;" id="weatherRainProbValue">-- %</div>
+                    </div>
+                    <div class="info-card">
+                        <span class="profile-field-label" data-i18n="weather_wind_label">காற்றின் வேகம் (Wind Speed)</span>
+                        <div style="font-size:1.6rem;font-weight:700;color:var(--text-primary);margin-top:4px;" id="weatherWindValue">-- km/h</div>
+                    </div>
+                </div>
+                <p class="info-card-desc" id="weatherMetaFooter" style="margin-top: 12px; margin-bottom: 0; font-size: 0.82rem;"></p>
+            </div>
+
+            <!-- 5-Day Forecast -->
+            <div class="info-card">
+                <h3 class="info-card-title" style="margin-bottom: 10px;" data-i18n="weather_5day_title">
+                    5-நாள் வானிலை முன்னறிவிப்பு (5-Day Forecast)
+                </h3>
+                <div id="weatherForecastList" class="info-card-list"></div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             K. PHASE 6 - 5. GOVERNMENT SCHEMES SCREEN
+             ============================================================== -->
+        <section id="screen-schemes" class="screen-view" aria-label="Government Schemes">
+            <div class="screen-banner">
+                <h2 data-i18n="schemes_screen_title">அரசு திட்டங்கள் (Government Schemes)</h2>
+                <p data-i18n="schemes_screen_desc">
+                    தமிழ்நாடு மற்றும் மத்திய அரசின் விவசாயம், கால்நடை மற்றும் கிராமப்புற நலத்திட்டங்கள்.
+                </p>
+            </div>
+
+            <div class="notice-banner" data-i18n="schemes_disclaimer">
+                குறிப்பு: அதிகாரப்பூர்வ அரசு இணையதளத்தின் இணைப்புகள் மட்டுமே வழங்கப்படுகின்றன. தகுதி மற்றும் ஒப்புதல் அரசு விதிமுறைகளுக்கு உட்பட்டது.
+            </div>
+
+            <div class="info-card" style="margin-bottom: 14px;">
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                    <select id="schemesDepartmentFilter" class="auth-select">
+                        <option value="" data-i18n="schemes_all_departments">அனைத்துத் துறைகளும் (All Departments)</option>
+                    </select>
+                    <select id="schemesDistrictFilter" class="auth-select">
+                        <option value="" data-i18n="market_filter_all_districts">அனைத்து மாவட்டங்களும் (All Districts)</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                    <input type="text" id="schemesSearchInput" class="auth-input" data-i18n-placeholder="schemes_search_placeholder" placeholder="திட்டம் அல்லது துறையைத் தேடுக...">
+                    <button type="button" class="btn-touch btn-green" id="btnFilterSchemes" style="width:auto;padding:0 18px;">&#128269;</button>
+                </div>
+                <label class="auth-checkbox-row" for="schemesActiveOnlyCheck" style="margin-top:10px;margin-bottom:0;">
+                    <input type="checkbox" id="schemesActiveOnlyCheck" checked>
+                    <span data-i18n="schemes_active_only_label">செயலில் உள்ள திட்டங்கள் மட்டும் (Active Schemes Only)</span>
+                </label>
+            </div>
+
+            <div id="schemesListContainer" class="info-card-list"></div>
+        </section>
+
+        <!-- ==============================================================
+             L. PHASE 6 - 6. VACCINATION CAMPS SCREEN
+             ============================================================== -->
+        <section id="screen-vaccination-camps" class="screen-view" aria-label="Vaccination Camps">
+            <div class="screen-banner">
+                <h2 data-i18n="camps_screen_title">கால்நடை தடுப்பூசி முகாம்கள் (Vaccination Camps)</h2>
+                <p data-i18n="camps_screen_desc">
+                    மாவட்ட வாரியான கால்நடை தடுப்பூசி முகாம் தேதி, இடம் மற்றும் அமைப்பாளர் விவரங்கள்.
+                </p>
+            </div>
+
+            <div class="info-card" style="margin-bottom: 14px;">
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                    <select id="campsDistrictFilter" class="auth-select">
+                        <option value="" data-i18n="market_filter_all_districts">அனைத்து மாவட்டங்களும் (All Districts)</option>
+                    </select>
+                    <select id="campsAnimalFilter" class="auth-select">
+                        <option value="">அனைத்து கால்நடைகளும் (All Animals)</option>
+                        <option value="Goat">ஆடு (Goat)</option>
+                        <option value="Cow">மாடு (Cow / Cattle)</option>
+                        <option value="Chicken">கோழி (Poultry)</option>
+                    </select>
+                    <input type="date" id="campsDateFilter" class="auth-input" aria-label="Filter by Camp Date">
+                </div>
+                <button type="button" class="btn-touch btn-orange" id="btnFilterCamps" style="margin-top:10px;">
+                    முகாம்களைத் தேடு (Search Camps)
+                </button>
+            </div>
+
+            <div id="campsListContainer" class="info-card-list"></div>
+        </section>
+
+        <!-- ==============================================================
+             M. PHASE 6 - 7. VETERINARY HOSPITALS SCREEN
+             ============================================================== -->
+        <section id="screen-veterinary-hospitals" class="screen-view" aria-label="Veterinary Hospitals">
+            <div class="screen-banner">
+                <h2 data-i18n="vet_hosp_screen_title">கால்நடை மருத்துவமனைகள் (Veterinary Hospitals)</h2>
+                <p data-i18n="vet_hosp_screen_desc">
+                    அரசு கால்நடை மருத்துவமனைகள், முகவரி, சேவைகள் மற்றும் தொலைபேசி எண்கள்.
+                </p>
+            </div>
+
+            <div class="notice-banner" data-i18n="vet_hosp_hours_disclaimer">
+                குறிப்பு: வருகைக்கு முன் தொலைபேசியில் தொடர்பு கொண்டு மருத்துவமனை செயல்படும் நேரத்தை உறுதிப்படுத்தவும்.
+            </div>
+
+            <div class="info-card" style="margin-bottom: 14px;">
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                    <select id="hospitalsDistrictFilter" class="auth-select">
+                        <option value="" data-i18n="market_filter_all_districts">அனைத்து மாவட்டங்களும் (All Districts)</option>
+                    </select>
+                    <input type="text" id="hospitalsSearchInput" class="auth-input" placeholder="மருத்துவமனை / இடம் தேடுக...">
+                </div>
+                <div class="button-stack" style="margin-top: 10px;">
+                    <button type="button" class="btn-touch btn-orange" id="btnFilterHospitals">
+                        தேடு (Search Hospitals)
+                    </button>
+                    <button type="button" class="btn-touch btn-green" id="btnFindNearbyHospitals" data-i18n="vet_hosp_find_nearby_btn">
+                        &#128205; அருகிலுள்ள மருத்துவமனைகளைக் கண்டறி (Find Nearby Hospitals)
+                    </button>
+                </div>
+            </div>
+
+            <div id="hospitalsListContainer" class="info-card-list"></div>
+        </section>
+
+        <!-- ==============================================================
+             N. PHASE 6 - 8. VETERINARY AMBULANCE (1962) SCREEN
+             ============================================================== -->
+        <section id="screen-veterinary-ambulance" class="screen-view" aria-label="Veterinary Ambulance 1962">
+            <div class="screen-banner">
+                <h2 data-i18n="vet_amb_screen_title">கால்நடை ஆம்புலன்ஸ் சேவை — 1962</h2>
+                <p data-i18n="vet_amb_screen_desc">
+                    தமிழ்நாடு கால்நடை பராமரிப்புத் துறையின் அவசர நடமாடும் கால்நடை மருத்துவ ஊர்தி சேவை.
+                </p>
+            </div>
+
+            <div class="info-card" style="text-align:center;margin-bottom:14px;">
+                <div style="font-size:0.9rem;color:var(--text-muted);">அதிகாரப்பூர்வ கட்டணமில்லா அவசர எண் (Verified Toll-Free Number)</div>
+                <div style="font-size:3rem;font-weight:800;color:var(--orange-primary);margin:10px 0;">1962</div>
+                <button type="button" class="btn-touch btn-green" data-dial-number="1962" style="min-height:60px;font-size:1.1rem;" data-i18n="vet_amb_call_btn">
+                    &#128222; 1962 எண்ணை அழைக்கவும் (Open Dialer: 1962)
+                </button>
+            </div>
+
+            <div class="info-card" style="margin-bottom:14px;">
+                <h3 class="info-card-title" data-i18n="vet_amb_service_info_title">சேவை விவரங்கள் (Service Information)</h3>
+                <p class="info-card-desc" style="margin-top:6px;margin-bottom:0;" data-i18n="vet_amb_service_info_body">
+                    1962 என்பது கால்நடைகளுக்கான அவசர மருத்துவ உதவி எண்ணாகும். பொத்தானை அழுத்தினால் தொலைபேசி டயலர் திறக்கும்; அழைப்பு தானாகச் செல்லாது.
+                </p>
+            </div>
+
+            <div class="notice-banner" data-i18n="vet_amb_disclaimer">
+                முக்கிய குறிப்பு: ஆம்புலன்ஸ் ஊர்தி கிடைக்கும் தன்மை மற்றும் சேவை நேரம் உங்கள் மாவட்டம் மற்றும் வட்டாரத்தைப் பொறுத்து மாறுபடலாம். அவசர நிலையில் அருகிலுள்ள கால்நடை மருத்துவமனையையும் தொடர்பு கொள்ளவும்.
+            </div>
+
+            <button type="button" class="btn-touch btn-outline" data-nav-target="veterinary-hospitals">
+                &#127973; மாவட்ட கால்நடை மருத்துவமனைகளைப் பார் (View District Veterinary Hospitals)
+            </button>
+        </section>
+
+        <!-- ==============================================================
+             O. PHASE 6 - 9. LIVESTOCK MARKETPLACE SCREEN
+             ============================================================== -->
+        <section id="screen-marketplace" class="screen-view" aria-label="Livestock Marketplace">
+            <div class="screen-banner">
+                <h2 data-i18n="mp_screen_title">கால்நடை சந்தை (Livestock Marketplace)</h2>
+                <p data-i18n="mp_screen_desc">
+                    நிர்வாகி சரிபார்த்த ஆடு, மாடு மற்றும் கால்நடை விற்பனை விளம்பரங்கள்.
+                </p>
+            </div>
+
+            <!-- Marketplace Navigation Tabs -->
+            <div class="auth-lang-bar" style="margin-bottom: 14px;" role="tablist">
+                <button type="button" class="auth-lang-pill active" data-mp-tab="browse" data-i18n="mp_tab_browse">விற்பனைப் பட்டியல் (Approved)</button>
+                <button type="button" class="auth-lang-pill" data-mp-tab="create" data-i18n="mp_tab_create">விளம்பரம் பதிவிடு (Create)</button>
+                <button type="button" class="auth-lang-pill" data-mp-tab="my-listings" data-i18n="mp_tab_my_listings">எனது விளம்பரங்கள் (My Listings)</button>
+            </div>
+
+            <div id="mpAlertBox" class="auth-alert" role="alert"></div>
+
+            <!-- Tab 1: Browse Approved Listings -->
+            <div id="mpTabBrowse" class="mp-tab-pane">
+                <div class="info-card" style="margin-bottom: 14px;">
+                    <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px;">
+                        <select id="mpAnimalFilter" class="auth-select">
+                            <option value="">அனைத்து கால்நடைகளும் (All)</option>
+                            <option value="goat">ஆடு (Goat)</option>
+                            <option value="cow">மாடு (Cow)</option>
+                            <option value="other">பிற கால்நடை (Other)</option>
+                        </select>
+                        <select id="mpDistrictFilter" class="auth-select">
+                            <option value="" data-i18n="market_filter_all_districts">அனைத்து மாவட்டங்களும்</option>
+                        </select>
+                        <input type="number" id="mpMaxPriceFilter" class="auth-input" placeholder="அதிகபட்ச விலை (Max ₹)">
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:10px;">
+                        <input type="text" id="mpSearchInput" class="auth-input" placeholder="இனம் / ஊர் தேடுக (Search breed or location)...">
+                        <button type="button" class="btn-touch btn-green" id="btnFilterMarketplace" style="width:auto;padding:0 18px;">&#128269;</button>
+                    </div>
+                </div>
+
+                <div id="mpListingsContainer" class="info-card-list"></div>
+            </div>
+
+            <!-- Tab 2: Create / Edit Listing Form -->
+            <div id="mpTabCreate" class="mp-tab-pane" style="display:none;">
+                <div class="info-card">
+                    <h3 class="info-card-title" id="mpFormHeading" style="margin-bottom: 12px;">புதிய கால்நடை விற்பனை விளம்பரம்</h3>
+                    <form id="mpCreateListingForm" autocomplete="off" novalidate>
+                        <input type="hidden" id="mpEditListingId" value="">
+
+                        <div class="auth-form-group">
+                            <label for="mpInputAnimalType" class="auth-label">கால்நடை வகை (Animal Type) *</label>
+                            <select id="mpInputAnimalType" class="auth-select" required>
+                                <option value="goat">ஆடு (Goat)</option>
+                                <option value="cow">மாடு (Cow)</option>
+                                <option value="other">பிற கால்நடை (Other Livestock)</option>
+                            </select>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputTitle" class="auth-label">தலைப்பு (Title) *</label>
+                            <input type="text" id="mpInputTitle" class="auth-input" maxlength="180" placeholder="எ.கா: தலச்சேரி ஆடு விற்பனைக்கு / HF கறவை மாடு" required>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputBreed" class="auth-label">இனம் (Breed - Optional)</label>
+                            <input type="text" id="mpInputBreed" class="auth-input" maxlength="120" placeholder="எ.கா: கன்னி ஆடு, காங்கேயம், ஜெர்சி">
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputPrice" class="auth-label">விலை (Price in ₹) *</label>
+                            <input type="number" id="mpInputPrice" class="auth-input" min="100" max="5000000" placeholder="15000" required>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputDistrict" class="auth-label">மாவட்டம் (District) *</label>
+                            <select id="mpInputDistrict" class="auth-select" required></select>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputAddress" class="auth-label">ஊர் / முகவரி விவரம் (Address / Location Description) *</label>
+                            <input type="text" id="mpInputAddress" class="auth-input" maxlength="255" placeholder="கிராமம், வட்டம் அல்லது சந்தை அருகில்" required>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputPhone" class="auth-label">தொடர்பு எண் (Contact Number) *</label>
+                            <input type="tel" id="mpInputPhone" class="auth-input" maxlength="15" placeholder="9876543210" required>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputDescription" class="auth-label">விவரம் (Description) *</label>
+                            <textarea id="mpInputDescription" class="auth-input" rows="3" maxlength="2000" placeholder="வயது, எடை, பால் அளவு மற்றும் ஆரோக்கிய விவரங்கள்..." required></textarea>
+                        </div>
+
+                        <div class="auth-form-group">
+                            <label for="mpInputPhotos" class="auth-label">புகைப்படங்கள் (Photos: Max 4, JPEG/PNG/WEBP &le; 2MB)</label>
+                            <input type="file" id="mpInputPhotos" class="auth-input" accept="image/jpeg,image/png,image/webp" multiple>
+                            <div id="mpPhotoPreviewRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+                        </div>
+
+                        <button type="submit" class="btn-touch btn-green" id="btnSubmitMarketplaceListing" data-i18n="mp_submit_btn">
+                            சரிபார்ப்பிற்காக விளம்பரத்தைச் சமர்ப்பி (Submit Listing for Approval)
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab 3: Seller's Own Listings & Moderation Status -->
+            <div id="mpTabMyListings" class="mp-tab-pane" style="display:none;">
+                <div id="mpMyListingsContainer" class="info-card-list"></div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             P. PHASE 6 - 10. MY LIVESTOCK & VACCINATION REMINDERS SCREEN
+             ============================================================== -->
+        <section id="screen-my-livestock" class="screen-view" aria-label="My Livestock and Vaccination Reminders">
+            <div class="screen-banner">
+                <h2 data-i18n="my_livestock_screen_title">எனது கால்நடைகள் &amp; தடுப்பூசி நினைவூட்டல்கள்</h2>
+                <p data-i18n="my_livestock_screen_desc">
+                    உங்கள் கால்நடைகளைப் பதிவு செய்து, கால்நடை மருத்துவர் ஆலோசனைப்படி தடுப்பூசி நினைவூட்டல்களை அமைக்கவும்.
+                </p>
+            </div>
+
+            <div class="notice-banner" data-i18n="my_livestock_vet_disclaimer">
+                மருத்துவக் குறிப்பு: இந்தச் செயலி தானாக எந்த மருத்துவ சிகிச்சையையோ தடுப்பூசி அட்டவணையையோ பரிந்துரைப்பதில்லை. கால்நடை மருத்துவரின் அறிவுறுத்தலின்படி நினைவூட்டல்களை உள்ளிடவும்.
+            </div>
+
+            <div id="livestockAlertBox" class="auth-alert" role="alert"></div>
+
+            <!-- 1. Add Animal Form -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <h3 class="info-card-title" style="margin-bottom: 10px;" data-i18n="my_livestock_add_animal_title">
+                    புதிய கால்நடையைச் சேர் (Add Animal)
+                </h3>
+                <form id="formAddLivestock" autocomplete="off" novalidate>
+                    <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                        <div>
+                            <label for="lsAnimalName" class="auth-label">பெயர் / அடையாள எண் (Name / Tag) *</label>
+                            <input type="text" id="lsAnimalName" class="auth-input" maxlength="120" placeholder="எ.கா: லட்சுமி / Tag #104" required>
+                        </div>
+                        <div>
+                            <label for="lsAnimalType" class="auth-label">வகை (Animal Type) *</label>
+                            <select id="lsAnimalType" class="auth-select" required>
+                                <option value="cow">மாடு (Cow)</option>
+                                <option value="goat">ஆடு (Goat)</option>
+                                <option value="chicken">கோழி (Chicken)</option>
+                                <option value="other">பிற (Other)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lsAnimalDob" class="auth-label">பிறந்த தேதி (DOB - Optional)</label>
+                            <input type="date" id="lsAnimalDob" class="auth-input">
+                        </div>
+                        <div>
+                            <label for="lsAnimalBreed" class="auth-label">இனம் (Breed - Optional)</label>
+                            <input type="text" id="lsAnimalBreed" class="auth-input" maxlength="120" placeholder="காங்கேயம் / தலச்சேரி">
+                        </div>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label for="lsAnimalNotes" class="auth-label">குறிப்புகள் (Notes - Optional)</label>
+                        <input type="text" id="lsAnimalNotes" class="auth-input" maxlength="500" placeholder="கால்நடை மருத்துவர் குறிப்புகள்...">
+                    </div>
+                    <button type="submit" class="btn-touch btn-green" style="margin-top:10px;">
+                        + கால்நடையைச் சேமி (Save Animal)
+                    </button>
+                </form>
+            </div>
+
+            <!-- User's Registered Animals List -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <h3 class="info-card-title" style="margin-bottom: 10px;">எனது கால்நடைகள் (My Registered Animals)</h3>
+                <div id="myLivestockListContainer" class="info-card-list"></div>
+            </div>
+
+            <!-- 2. Create / Edit Vaccination Reminder Form -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <h3 class="info-card-title" id="remFormHeading" style="margin-bottom: 10px;" data-i18n="my_livestock_add_reminder_title">
+                    தடுப்பூசி நினைவூட்டலைச் சேர் (Create Reminder)
+                </h3>
+                <form id="formAddLivestockReminder" autocomplete="off" novalidate>
+                    <input type="hidden" id="remEditId" value="">
+                    <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                        <div>
+                            <label for="remAnimalSelect" class="auth-label">கால்நடையைத் தேர்ந்தெடு (Select Animal) *</label>
+                            <select id="remAnimalSelect" class="auth-select" required></select>
+                        </div>
+                        <div>
+                            <label for="remVaccineName" class="auth-label">தடுப்பூசி / நினைவூட்டல் பெயர் *</label>
+                            <input type="text" id="remVaccineName" class="auth-input" maxlength="180" placeholder="எ.கா: கோமாரி நோய் தடுப்பூசி (FMD)" required>
+                        </div>
+                        <div>
+                            <label for="remDueDate" class="auth-label">தேதி (Due Date) *</label>
+                            <input type="date" id="remDueDate" class="auth-input" required>
+                        </div>
+                        <div>
+                            <label for="remDueTime" class="auth-label">நேரம் (Reminder Time) *</label>
+                            <input type="time" id="remDueTime" class="auth-input" value="08:00" required>
+                        </div>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label for="remNotes" class="auth-label">மருத்துவர் அறிவுறுத்தல் குறிப்புகள் (Veterinarian Notes)</label>
+                        <input type="text" id="remNotes" class="auth-input" maxlength="500" placeholder="மருத்துவர் பரிந்துரைத்த விவரம்...">
+                    </div>
+                    <button type="submit" class="btn-touch btn-orange" id="btnSaveLivestockReminder" style="margin-top:10px;">
+                        &#128276; நினைவூட்டலைச் சேமி (Schedule Native Reminder)
+                    </button>
+                </form>
+            </div>
+
+            <!-- Overdue & Upcoming Reminders Lists -->
+            <div class="info-card" style="margin-bottom: 14px;">
+                <h3 class="info-card-title" style="color:var(--danger-color);margin-bottom:8px;">
+                    காலாவதியான நினைவூட்டல்கள் (Overdue Reminders)
+                </h3>
+                <div id="overdueRemindersContainer" class="info-card-list"></div>
+            </div>
+
+            <div class="info-card">
+                <h3 class="info-card-title" style="color:var(--green-primary);margin-bottom:8px;">
+                    வரவிருக்கும் நினைவூட்டல்கள் (Upcoming &amp; Completed Reminders)
+                </h3>
+                <div id="upcomingRemindersContainer" class="info-card-list"></div>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             Q. NEARBY SERVICES & EMERGENCY HELP SCREENS
+             ============================================================== -->
+        <section id="screen-nearby" class="screen-view" aria-label="Nearby Services">
+            <div class="screen-banner">
+                <h2 data-i18n="nearby_screen_title">அருகிலுள்ள சேவைகள் (Nearby Services)</h2>
+                <p data-i18n="nearby_screen_desc">
+                    நெடுஞ்சாலை மருத்துவமனைகள், வாகன பழுதுபார்ப்போர் (Mechanics) மற்றும் கால்நடை நிலையங்கள்.
+                </p>
+            </div>
+            <div class="button-stack" style="margin-bottom: 14px;">
+                <button type="button" class="btn-touch btn-green" data-nav-target="veterinary-hospitals">
+                    &#127973; கால்நடை மருத்துவமனைகள் (Veterinary Hospitals)
+                </button>
+                <button type="button" class="btn-touch btn-orange" id="btnLoadNearbyMechanics">
+                    &#128295; வாகன பழுதுபார்ப்போர் &amp; பஞ்சர் கடைகள் (Mechanics)
+                </button>
+            </div>
+            <div id="mechanicsListContainer" class="info-card-list"></div>
+        </section>
+
+        <section id="screen-emergency" class="screen-view" aria-label="Emergency Help">
+            <div class="screen-banner">
+                <h2 data-i18n="emergency_screen_title">அவசர உதவி எண்கள் (Emergency Help)</h2>
+                <p data-i18n="emergency_screen_desc">
+                    உடனடி அவசர உதவிக்கு கீழே உள்ள பொத்தான்களை அழுத்தி தொலைபேசி அழைப்பை மேற்கொள்ளவும்.
+                </p>
+            </div>
+            <div class="button-stack">
+                <button type="button" class="btn-touch btn-danger" data-dial-number="108" data-i18n="btn_ambulance_emergency">
+                    ஆம்புலன்ஸ் அவசர அழைப்பு (108)
+                </button>
+                <button type="button" class="btn-touch btn-orange" data-dial-number="1033" data-i18n="btn_highway_assist">
+                    நெடுஞ்சாலை உதவி அழைப்பு (1033)
+                </button>
+                <button type="button" class="btn-touch btn-green" data-dial-number="1962" data-i18n="livestock_vet_amb_btn">
+                    கால்நடை ஆம்புலன்ஸ் அழைப்பு (1962)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             R. PHASE 8: RAMANATHAPURAM 3D MAP – இராமநாதபுரம் 3D வரைபடம்
+             ============================================================== -->
+        <section id="screen-ramanathapuram-map" class="screen-view" aria-label="Ramanathapuram 3D Map">
+            <div class="screen-banner">
+                <h2 data-i18n="p8_map_screen_title">Ramanathapuram 3D Map – இராமநாதபுரம் 3D வரைபடம்</h2>
+                <p data-i18n="p8_map_screen_desc">இராமநாதபுரம் மாவட்டத்தின் சரிபார்க்கப்பட்ட எல்லை, நகரங்கள், நெடுஞ்சாலை ஆபத்துகள் மற்றும் அவசர சேவைகள்.</p>
+            </div>
+
+            <!-- Search -->
+            <form id="mapSearchForm" class="map-search-row" autocomplete="off">
+                <input type="search" id="mapSearchInput" class="auth-input" maxlength="80"
+                       data-i18n-placeholder="p8_map_search_placeholder"
+                       placeholder="இராமநாதபுரம் இடம், நகரம், மருத்துவமனை தேடுக...">
+                <button type="submit" class="btn-touch btn-orange map-search-btn" data-i18n="p8_map_search_btn">தேடு (Search)</button>
+            </form>
+            <div id="mapSearchResults" class="map-search-results" style="display:none;"></div>
+
+            <!-- Category filter chips -->
+            <div id="mapCategoryChips" class="map-chip-row" role="group" aria-label="Map categories">
+                <button type="button" class="chip-btn map-chip active" data-map-cat="all" data-i18n="p8_map_cat_all">அனைத்தும்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="town,village" data-i18n="p8_map_cat_towns">நகரங்கள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="hospital" data-i18n="p8_map_cat_hospitals">மருத்துவமனைகள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="veterinary_hospital" data-i18n="p8_map_cat_vet">கால்நடை மருத்துவமனைகள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="mechanic" data-i18n="p8_map_cat_mechanics">மெக்கானிக்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="petrol_station" data-i18n="p8_map_cat_petrol">பெட்ரோல்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="road_hazard" data-i18n="p8_map_cat_hazards">சாலை ஆபத்துகள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="accident_blackspot" data-i18n="p8_map_cat_blackspots">விபத்து பகுதிகள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="government_office" data-i18n="p8_map_cat_govt">அரசு அலுவலகங்கள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="highway_landmark,coastal_landmark,other" data-i18n="p8_map_cat_landmarks">முக்கிய இடங்கள்</button>
+                <button type="button" class="chip-btn map-chip" data-map-cat="marketplace_location" data-i18n="p8_map_cat_marketplace">கால்நடை சந்தை</button>
+            </div>
+
+            <!-- Map controls -->
+            <div class="map-control-row">
+                <button type="button" class="chip-btn" id="btnMapToggle3D" data-i18n="p8_map_btn_2d_mode">2D வரைபடம்</button>
+                <button type="button" class="chip-btn active" id="btnMapToggleBoundary" data-i18n="p8_map_btn_boundary">மாவட்ட எல்லை</button>
+                <button type="button" class="chip-btn" id="btnMapRotateLeft" aria-label="Rotate left">&#8634;</button>
+                <button type="button" class="chip-btn" id="btnMapRotateRight" aria-label="Rotate right">&#8635;</button>
+                <button type="button" class="chip-btn" id="btnMapMyLocation" data-i18n="p8_map_btn_my_loc">📍 எனது இருப்பிடம்</button>
+                <button type="button" class="chip-btn" id="btnMapRecenter" data-i18n="p8_map_btn_recenter">🎯 மையம்</button>
+            </div>
+
+            <div id="mapStatusBanner" class="auth-alert" style="display:none;" role="status"></div>
+
+            <!-- Map viewport -->
+            <div id="ramnadMapViewport" class="ramnad-map-viewport">
+                <div id="ramnadMapLibreContainer" class="ramnad-map-canvas"></div>
+                <canvas id="ramnadFallbackCanvas" class="ramnad-map-canvas" style="display:none;"></canvas>
+                <div id="ramnadMapLoading" class="ramnad-map-loading">
+                    <div class="loading-spinner" aria-hidden="true"></div>
+                    <p data-i18n="p8_map_loading">வரைபடம் ஏற்றப்படுகிறது...</p>
+                </div>
+                <div id="ramnadMapModeBadge" class="ramnad-map-mode-badge">3D</div>
+            </div>
+            <p id="ramnadMapAttribution" class="map-attribution">
+                Map data © <a href="https://www.openstreetmap.org/copyright" data-external-url="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) •
+                Tiles © CARTO • Terrain: AWS Terrain Tiles (Mapzen/Terrarium) • Boundary: OSM Relation #1819773 • Renderer: MapLibre GL JS (BSD-3)
+            </p>
+            <p class="map-disclaimer" data-i18n="p8_map_distance_disclaimer">குறிப்பு: நேர்க்கோட்டுத் தூரம் சாலைப் பயணத் தூரத்திற்குச் சமமாக இருக்காது.</p>
+
+            <!-- Selected marker details -->
+            <div id="mapSelectedMarkerCard" class="info-card map-detail-card" style="display:none;">
+                <div class="map-detail-head">
+                    <span id="mapDetailCategory" class="summary-badge"></span>
+                    <button type="button" class="chip-btn" id="btnCloseMapDetail" aria-label="Close">&#10005;</button>
+                </div>
+                <h3 id="mapDetailTitle" class="info-card-title"></h3>
+                <p id="mapDetailSub" class="map-detail-sub"></p>
+                <p id="mapDetailDesc" class="map-detail-desc"></p>
+                <p id="mapDetailMeta" class="map-detail-meta"></p>
+                <p id="mapDetailDistance" class="map-detail-meta"></p>
+                <div class="button-stack">
+                    <button type="button" class="btn-touch btn-green" id="btnMapDetailCall" style="display:none;">&#128222; அழை (Call)</button>
+                    <button type="button" class="btn-touch btn-orange" id="btnMapDetailNavigate">&#129517; வழிகாட்டு (Open Navigation)</button>
+                    <button type="button" class="btn-touch btn-outline" id="btnMapDetailCorrection">&#9998; இத்தகவலைத் திருத்து (Submit Correction)</button>
+                </div>
+            </div>
+
+            <!-- Report hazard / correction -->
+            <button type="button" class="btn-touch btn-danger" id="btnOpenMapReport" data-i18n="p8_map_btn_report" style="margin-top:12px;">⚠️ ஆபத்து / இடத் திருத்தம் புகாரளி</button>
+            <div id="mapReportFormCard" class="info-card" style="display:none;margin-top:12px;">
+                <h3 class="info-card-title" data-i18n="p8_map_report_heading">புதிய சாலை ஆபத்து அல்லது இடத் திருத்தம்</h3>
+                <p class="map-detail-meta" data-i18n="p8_map_report_notice">புகார்கள் நிர்வாகி சரிபார்த்த பின்னரே பொது வரைபடத்தில் தோன்றும்.</p>
+                <form id="mapReportForm">
+                    <label class="auth-label" for="mapReportType">புகார் வகை (Report Type)</label>
+                    <select id="mapReportType" class="auth-select">
+                        <option value="new_highway_hazard">புதிய சாலை ஆபத்து (New Road Hazard)</option>
+                        <option value="map_location_correction">வரைபட இடத் திருத்தம் (Map Location Correction)</option>
+                    </select>
+                    <div id="mapReportHazardSubtypeRow">
+                        <label class="auth-label" for="mapReportSubtype">ஆபத்து வகை (Hazard Type)</label>
+                        <select id="mapReportSubtype" class="auth-select">
+                            <option value="pothole">பள்ளம் (Pothole)</option>
+                            <option value="sharp_curve">கூர்மையான வளைவு (Sharp Curve)</option>
+                            <option value="accident_blackspot">விபத்து பகுதி (Accident Blackspot)</option>
+                            <option value="road_work">சாலைப் பணி (Road Work)</option>
+                            <option value="flooding">நீர் தேக்கம் (Flooding)</option>
+                            <option value="animal_crossing">கால்நடை கடக்கும் இடம் (Animal Crossing)</option>
+                            <option value="other">மற்றவை (Other)</option>
+                        </select>
+                    </div>
+                    <label class="auth-label" for="mapReportTitle">தலைப்பு / இடத்தின் பெயர் (Title / Place) *</label>
+                    <input type="text" id="mapReportTitle" class="auth-input" maxlength="150" required>
+                    <label class="auth-label" for="mapReportRoad">சாலை / ஊர் (Road / Town)</label>
+                    <input type="text" id="mapReportRoad" class="auth-input" maxlength="150">
+                    <label class="auth-label" for="mapReportDesc">விவரம் (Description) *</label>
+                    <textarea id="mapReportDesc" class="auth-input" rows="3" maxlength="1000" required></textarea>
+                    <div class="map-coord-row">
+                        <input type="number" step="0.0000001" id="mapReportLat" class="auth-input" placeholder="Latitude" readonly>
+                        <input type="number" step="0.0000001" id="mapReportLng" class="auth-input" placeholder="Longitude" readonly>
+                    </div>
+                    <p class="map-detail-meta">வரைபடத்தில் தட்டி இடத்தைத் தேர்ந்தெடுக்கவும் (Tap on the map to pick the location). உங்கள் துல்லியமான இருப்பிடம் தானாக அனுப்பப்படாது.</p>
+                    <div id="mapReportMsg" class="auth-alert" style="display:none;"></div>
+                    <div class="button-stack">
+                        <button type="submit" class="btn-touch btn-orange" id="btnSubmitMapReport">சமர்ப்பி (Submit for Admin Review)</button>
+                        <button type="button" class="btn-touch btn-outline" id="btnCancelMapReport">ரத்து (Cancel)</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==============================================================
+             BOTTOM NAVIGATION BAR
+             ============================================================== -->
+        <nav class="bottom-nav" aria-label="Primary Navigation">
+            <button type="button" class="bottom-nav-btn active" data-nav-target="home">
+                <span class="bottom-nav-icon" aria-hidden="true">&#127968;</span>
+                <span class="bottom-nav-label" data-i18n="nav_home">முகப்பு</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-nav-target="highway">
+                <span class="bottom-nav-icon" aria-hidden="true">&#128663;</span>
+                <span class="bottom-nav-label" data-i18n="nav_highway">நெடுஞ்சாலை</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-nav-target="market">
+                <span class="bottom-nav-icon" aria-hidden="true">&#128200;</span>
+                <span class="bottom-nav-label" data-i18n="nav_market">சந்தை விலை</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-nav-target="ai">
+                <span class="bottom-nav-icon" aria-hidden="true">&#129302;</span>
+                <span class="bottom-nav-label" data-i18n="nav_ai">AI உதவி</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-nav-target="profile">
+                <span class="bottom-nav-icon" aria-hidden="true">&#128100;</span>
+                <span class="bottom-nav-label" data-i18n="nav_profile">சுயவிவரம்</span>
+            </button>
+        </nav>
+
+    </div><!-- /.app-shell -->
+
+    <script src="js/config.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" async></script>
+    <script src="data/ramanathapuram_boundary.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/ramanathapuram-map.js"></script>
+</body>
+</html>

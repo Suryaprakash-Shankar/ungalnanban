@@ -1,0 +1,3 @@
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .phar
+php_flag engine off
